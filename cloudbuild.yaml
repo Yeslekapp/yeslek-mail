@@ -63,6 +63,18 @@ steps:
 
         test -n "${_SMTP_FROM_EMAIL}"
 
+        test -f Dockerfile
+
+        test -f requirements.txt
+
+        test -f gunicorn.conf.py
+
+        test -f migrations/env.py
+
+        test -f l10n/fr.json
+
+        test -f l10n/en.json
+
         if [ -n "${_VPC_NETWORK}" ] || [ -n "${_VPC_SUBNET}" ]; then
 
           test -n "${_VPC_NETWORK}"
@@ -70,6 +82,65 @@ steps:
           test -n "${_VPC_SUBNET}"
 
         fi
+
+        echo "Configuration validated."
+
+
+  # ---------------------------
+  # Validate Python application
+  # ---------------------------
+
+  - id: validate-application
+
+    name: python:3.12-slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        python -m compileall -q \
+          app.py \
+          config.py \
+          extensions.py \
+          gunicorn.conf.py \
+          routes \
+          models \
+          repositories \
+          services \
+          forms \
+          workers \
+          migrations
+
+        python -m json.tool l10n/fr.json > /dev/null
+
+        python -m json.tool l10n/en.json > /dev/null
+
+        python - <<'PY'
+        from pathlib import Path
+
+        directory = Path("migrations/versions")
+
+        revisions = [
+            path
+            for path in directory.glob("*.py")
+            if path.name != "__init__.py"
+        ]
+
+        if not revisions:
+            raise RuntimeError(
+                "No Alembic migration revisions found."
+            )
+
+        print(
+            f"{len(revisions)} migration revisions found."
+        )
+        PY
+
+        echo "Application validation completed."
 
 
   # ---------------------------
@@ -157,6 +228,8 @@ steps:
           "$${NETWORK_ARGS[@]}" \
           --quiet
 
+        echo "Migration job configured."
+
 
   # ---------------------------
   # Execute database migrations
@@ -205,6 +278,14 @@ steps:
 
         NETWORK_ARGS=()
 
+        BUILD_IDENTIFIER="$BUILD_ID"
+
+        CANDIDATE_TAG="candidate-$${BUILD_IDENTIFIER:0:12}"
+
+        REVISION_SUFFIX="b-$${BUILD_IDENTIFIER:0:12}"
+
+        REVISION="${_SERVICE}-$$REVISION_SUFFIX"
+
         if [ -n "${_VPC_NETWORK}" ]; then
 
           NETWORK_ARGS+=(
@@ -235,10 +316,369 @@ steps:
           --min-instances=0 \
           --max-instances=5 \
           --timeout=120s \
+          --revision-suffix="$$REVISION_SUFFIX" \
           --no-traffic \
-          --tag=candidate \
+          --tag="$$CANDIDATE_TAG" \
           "$${NETWORK_ARGS[@]}" \
           --quiet
+
+        printf '%s' "$$CANDIDATE_TAG" \
+          > /workspace/candidate-tag.txt
+
+        printf '%s' "$$REVISION" \
+          > /workspace/candidate-revision.txt
+
+        echo "Candidate revision deployed: $$REVISION"
+
+
+  # ---------------------------
+  # Verify candidate revision
+  # ---------------------------
+
+  - id: verify-candidate
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        CANDIDATE_TAG=$$(cat /workspace/candidate-tag.txt)
+
+        EXPECTED_REVISION=$$(cat /workspace/candidate-revision.txt)
+
+        test -n "$$CANDIDATE_TAG"
+
+        test -n "$$EXPECTED_REVISION"
+
+        gcloud run services describe "${_SERVICE}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --format=json \
+          > /workspace/service-status.json
+
+        export CANDIDATE_TAG
+
+        export EXPECTED_REVISION
+
+        python3 - <<'PY'
+        import json
+        import os
+        from pathlib import Path
+
+        service = json.loads(
+            Path(
+                "/workspace/service-status.json"
+            ).read_text()
+        )
+
+        expected_tag = os.environ[
+            "CANDIDATE_TAG"
+        ]
+
+        expected_revision = os.environ[
+            "EXPECTED_REVISION"
+        ]
+
+        traffic = service.get(
+            "status", {}
+        ).get(
+            "traffic", []
+        )
+
+        candidate = next(
+            (
+                item
+                for item in traffic
+                if item.get("tag") == expected_tag
+                and item.get("revisionName")
+                == expected_revision
+            ),
+            None,
+        )
+
+        if not candidate:
+            raise RuntimeError(
+                "Candidate revision not found."
+            )
+
+        candidate_url = candidate.get("url")
+
+        if not candidate_url:
+            raise RuntimeError(
+                "Candidate URL not found."
+            )
+
+        if not candidate_url.startswith("https://"):
+            raise RuntimeError(
+                "Candidate HTTPS URL is required."
+            )
+
+        Path(
+            "/workspace/candidate-url.txt"
+        ).write_text(candidate_url)
+
+        print(
+            f"Candidate identified: {expected_revision}"
+        )
+        PY
+
+        CANDIDATE_URL=$$(cat /workspace/candidate-url.txt)
+
+        export CANDIDATE_URL
+
+        python3 - <<'PY'
+        import json
+        import os
+        import time
+        import urllib.request
+
+        base_url = os.environ[
+            "CANDIDATE_URL"
+        ].rstrip("/")
+
+        checks = (
+            ("/health", {"ok"}),
+            ("/ready", {"ok", "ready"}),
+        )
+
+        for attempt in range(10):
+
+            try:
+
+                for endpoint, expected in checks:
+
+                    request = urllib.request.Request(
+                        base_url + endpoint,
+                        headers={
+                            "Accept": "application/json",
+                            "User-Agent": "Yeslek-Cloud-Build",
+                        },
+                    )
+
+                    with urllib.request.urlopen(
+                        request,
+                        timeout=20,
+                    ) as response:
+
+                        if response.status != 200:
+                            raise RuntimeError(
+                                f"HTTP check failed: {endpoint}"
+                            )
+
+                        payload = json.load(response)
+
+                        if payload.get("status") not in expected:
+                            raise RuntimeError(
+                                f"Application not ready: {endpoint}"
+                            )
+
+                        print(
+                            f"Check passed: {endpoint}"
+                        )
+
+                with urllib.request.urlopen(
+                    base_url + "/auth/login",
+                    timeout=20,
+                ) as response:
+
+                    if response.status != 200:
+                        raise RuntimeError(
+                            "Login page unavailable."
+                        )
+
+                    if not response.geturl().startswith(
+                        base_url + "/"
+                    ):
+                        raise RuntimeError(
+                            "Unexpected login redirect."
+                        )
+
+                    print(
+                        "Check passed: /auth/login"
+                    )
+
+                print(
+                    "All candidate checks passed."
+                )
+
+                break
+
+            except Exception as error:
+
+                print(
+                    f"Attempt {attempt + 1}/10 failed: "
+                    f"{type(error).__name__}"
+                )
+
+                if attempt == 9:
+                    raise
+
+                time.sleep(10)
+        PY
+
+        printf '%s' "$$EXPECTED_REVISION" \
+          > /workspace/verified-revision.txt
+
+        echo "Candidate revision successfully verified."
+
+
+  # ---------------------------
+  # Promote verified revision
+  # ---------------------------
+
+  - id: promote-revision
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        REVISION=$$(cat /workspace/verified-revision.txt)
+
+        EXPECTED_REVISION=$$(cat /workspace/candidate-revision.txt)
+
+        test -n "$$REVISION"
+
+        test "$$REVISION" = "$$EXPECTED_REVISION"
+
+        LATEST_REVISION=$$(gcloud run services describe "${_SERVICE}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --format="value(status.latestCreatedRevisionName)")
+
+        if [ "$$LATEST_REVISION" != "$$REVISION" ]; then
+
+          echo "A different revision has been created."
+
+          echo "Traffic promotion cancelled."
+
+          exit 1
+
+        fi
+
+        gcloud run services update-traffic "${_SERVICE}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --to-revisions="$$REVISION=100" \
+          --quiet
+
+        echo "Traffic successfully promoted."
+
+        echo "Active revision: $$REVISION"
+
+
+  # ---------------------------
+  # Verify production website
+  # ---------------------------
+
+  - id: verify-production
+
+    name: python:3.12-slim
+
+    entrypoint: python
+
+    args:
+
+      - -c
+
+      - |
+
+        import json
+        import time
+        import urllib.request
+
+        base_url = "https://mail.yeslek.com"
+
+        checks = (
+            ("/health", {"ok"}),
+            ("/ready", {"ok", "ready"}),
+            ("/auth/login", None),
+        )
+
+        for attempt in range(6):
+
+            try:
+
+                for endpoint, expected in checks:
+
+                    with urllib.request.urlopen(
+                        base_url + endpoint,
+                        timeout=20,
+                    ) as response:
+
+                        if response.status != 200:
+                            raise RuntimeError(
+                                f"Production check failed: {endpoint}"
+                            )
+
+                        if expected is not None:
+
+                            payload = json.load(response)
+
+                            if payload.get("status") not in expected:
+                                raise RuntimeError(
+                                    f"Invalid status: {endpoint}"
+                                )
+
+                        print(
+                            f"Production check passed: {endpoint}"
+                        )
+
+                print(
+                    "Yeslek Mail is responding."
+                )
+
+                break
+
+            except Exception:
+
+                if attempt == 5:
+                    raise
+
+                time.sleep(10)
+
+
+  # ---------------------------
+  # Remove temporary candidate tag
+  # ---------------------------
+
+  - id: cleanup-candidate
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        CANDIDATE_TAG=$$(cat /workspace/candidate-tag.txt)
+
+        test -n "$$CANDIDATE_TAG"
+
+        gcloud run services update-traffic "${_SERVICE}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --remove-tags="$$CANDIDATE_TAG" \
+          --quiet
+
+        echo "Temporary candidate tag removed."
+
+        echo "Yeslek Mail deployment completed."
+
+        echo "https://mail.yeslek.com"
 
 
 # ---------------------------
@@ -249,5 +689,9 @@ options:
 
   logging: CLOUD_LOGGING_ONLY
 
+
+# ---------------------------
+# Build timeout
+# ---------------------------
 
 timeout: 1800s
