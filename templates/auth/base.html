@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="{{ auth_locale }}">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="robots"
+        content="noindex, nofollow"
+    >
+
+    <meta
+        name="theme-color"
+        content="#2459df"
+    >
+
+    <!-- Page title -->
+
+    <title>
+        {% block title %}{% endblock %}
+        | {{ auth_text.brand }}
+    </title>
+
+    <!-- Authentication stylesheet -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/auth.css') }}"
+    >
+
+    {% block styles %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- Authentication layout -->
+
+    <main class="auth-layout">
+
+        <div class="auth-container">
+
+            <!-- Authentication brand -->
+
+            <header class="auth-brand">
+
+                <div
+                    class="brand-logo"
+                    aria-hidden="true"
+                >
+                    Y
+                </div>
+
+                <span class="brand-name">
+
+                    {{ auth_text.brand }}
+
+                </span>
+
+            </header>
+
+            <!-- Authentication card -->
+
+            <section class="auth-card">
+
+                {% block content %}{% endblock %}
+
+            </section>
+
+            <!-- Authentication footer -->
+
+            <footer class="auth-footer">
+
+                {{ auth_text.secure_connection }}
+
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- Authentication scripts -->
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ domain_text.add_domain }}
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/domains.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="domains-page">
+
+        <!-- Navigation -->
+
+        <a
+            href="{{ url_for('domains.index') }}"
+            class="domains-back"
+        >
+            <span aria-hidden="true">←</span>
+
+            {{ domain_text.back }}
+        </a>
+
+        <!-- Header -->
+
+        <header class="domains-header">
+
+            <div>
+
+                <h1>{{ domain_text.add_domain }}</h1>
+
+                <p>{{ domain_text.create_description }}</p>
+
+            </div>
+
+        </header>
+
+        <!-- Preview notice -->
+
+        {% if preview_mode %}
+
+            <div class="domains-notice">
+
+                {{ domain_text.preview_notice }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- Create form -->
+
+        <section class="domains-card domains-form-card">
+
+            <form
+                method="POST"
+                action="{{ url_for('domains.create') }}"
+                class="domains-form"
+            >
+
+                {{ form.hidden_tag() }}
+
+                <div class="domains-form-group">
+
+                    <label for="name">
+
+                        {{ domain_text.domain_name }}
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="domains-input"
+                        placeholder="{{ domain_text.placeholder }}"
+                        value="{{ form.name.data or '' }}"
+                        maxlength="253"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+
+                    <small>
+
+                        {{ domain_text.domain_hint }}
+
+                    </small>
+
+                </div>
+
+                <div class="domains-notice">
+
+                    {{ domain_text.dns_information }}
+
+                </div>
+
+                <div class="domains-actions">
+
+                    <a
+                        href="{{ url_for('domains.index') }}"
+                        class="domains-button-secondary"
+                    >
+                        {{ domain_text.cancel }}
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="domains-button"
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+                        {{ domain_text.add_domain }}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </section>
+
+{% endblock %}

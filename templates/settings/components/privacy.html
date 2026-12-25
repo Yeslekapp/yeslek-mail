@@ -1,0 +1,33 @@
+<article class="settings-card">
+
+    <h2>{{ settings_text.sections.privacy }}</h2>
+
+    <div class="settings-security-row">
+
+        <div>
+
+            <strong>{{ settings_text.export_title }}</strong>
+
+            <p>{{ settings_text.export_description }}</p>
+
+        </div>
+
+        <form method="post"
+              action="{{ url_for('settings.export_privacy') }}"
+              data-download="true">
+
+            {{ action_form.hidden_tag() }}
+
+            <button type="submit"
+                    class="settings-button settings-secondary"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.export }}
+
+            </button>
+
+        </form>
+
+    </div>
+
+</article>

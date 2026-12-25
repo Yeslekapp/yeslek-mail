@@ -1,0 +1,463 @@
+/* ---------------------------
+   Settings layout
+--------------------------- */
+
+.settings-page {
+    --settings-primary: #2459df;
+    --settings-text: #111827;
+    --settings-muted: #64748b;
+    --settings-border: #e2e8f0;
+    --settings-danger: #dc2626;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    min-width: 0;
+    color: var(--settings-text);
+}
+
+.settings-page,
+.settings-page * {
+    box-sizing: border-box;
+}
+
+
+/* ---------------------------
+   Page header
+--------------------------- */
+
+.settings-header h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.settings-page p {
+    margin: 6px 0;
+    color: var(--settings-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ---------------------------
+   Settings navigation
+--------------------------- */
+
+.settings-navigation {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--settings-border);
+    padding-bottom: 12px;
+}
+
+.settings-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 8px;
+    color: var(--settings-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.settings-tab:hover {
+    background: #f8fafc;
+}
+
+.settings-tab.active {
+    background: #eff6ff;
+    color: var(--settings-primary);
+}
+
+
+/* ---------------------------
+   Cards
+--------------------------- */
+
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid var(--settings-border);
+    border-radius: 12px;
+}
+
+.settings-card h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.settings-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+
+/* ---------------------------
+   User profile
+--------------------------- */
+
+.settings-profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--settings-border);
+}
+
+.settings-profile > div:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.settings-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    background: var(--settings-primary);
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.settings-verified {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ---------------------------
+   Forms
+--------------------------- */
+
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.settings-field label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settings-field small,
+.settings-switch-row small {
+    color: var(--settings-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.settings-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    background: #ffffff;
+    color: var(--settings-text);
+    border: 1px solid var(--settings-border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+}
+
+.settings-input:focus {
+    outline: none;
+    border-color: var(--settings-primary);
+    box-shadow: 0 0 0 3px rgba(36, 89, 223, 0.1);
+}
+
+.settings-input[readonly] {
+    background: #f8fafc;
+    color: var(--settings-muted);
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+/* ---------------------------
+   Buttons
+--------------------------- */
+
+.settings-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.settings-primary {
+    background: var(--settings-primary);
+    color: #ffffff;
+}
+
+.settings-primary:hover {
+    background: #1948c4;
+}
+
+.settings-secondary {
+    background: #ffffff;
+    border-color: var(--settings-border);
+    color: var(--settings-text);
+}
+
+.settings-danger {
+    background: #ffffff;
+    border-color: #fecaca;
+    color: var(--settings-danger);
+}
+
+.settings-danger:hover {
+    background: #fef2f2;
+}
+
+.settings-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.settings-button:focus-visible,
+.settings-tab:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 3px;
+}
+
+
+/* ---------------------------
+   Security rows
+--------------------------- */
+
+.settings-security-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--settings-border);
+}
+
+.settings-security-row:last-child {
+    border-bottom: 0;
+}
+
+.settings-security-row strong {
+    font-size: 14px;
+}
+
+.settings-security-row time {
+    color: var(--settings-muted);
+    font-size: 12px;
+}
+
+
+/* ---------------------------
+   Notification switches
+--------------------------- */
+
+.settings-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--settings-border);
+    cursor: pointer;
+}
+
+.settings-switch-row > span {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.settings-switch-row strong {
+    font-size: 14px;
+}
+
+.settings-switch {
+    position: relative;
+    appearance: none;
+    width: 44px;
+    height: 25px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: #cbd5e1;
+    cursor: pointer;
+}
+
+.settings-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+.settings-switch:checked {
+    background: var(--settings-primary);
+}
+
+.settings-switch:checked::after {
+    transform: translateX(19px);
+}
+
+.settings-switch:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 3px;
+}
+
+
+/* ---------------------------
+   Privacy and deletion
+--------------------------- */
+
+.settings-danger-card {
+    border-color: #fecaca;
+}
+
+.settings-danger-card h2 {
+    color: var(--settings-danger);
+}
+
+.settings-confirm-card {
+    width: 100%;
+    max-width: 520px;
+    margin: 20px auto;
+}
+
+.settings-otp {
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.settings-back {
+    color: var(--settings-primary);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+
+/* ---------------------------
+   Notices
+--------------------------- */
+
+.settings-notice {
+    padding: 14px 16px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.settings-empty {
+    padding: 20px 0;
+    text-align: center;
+}
+
+
+/* ---------------------------
+   Mobile responsive
+--------------------------- */
+
+@media (max-width: 768px) {
+
+    .settings-page {
+        gap: 15px;
+    }
+
+    .settings-card {
+        padding: 18px;
+    }
+
+    .settings-header h1 {
+        font-size: 24px;
+    }
+
+    .settings-avatar {
+        width: 56px;
+        height: 56px;
+        font-size: 23px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .settings-card {
+        padding: 15px;
+    }
+
+    .settings-actions,
+    .settings-actions .settings-button {
+        width: 100%;
+    }
+
+    .settings-security-row > form,
+    .settings-security-row > form > button {
+        width: 100%;
+    }
+
+    .settings-tab {
+        padding: 10px 12px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .settings-page * {
+        transition: none;
+        animation: none;
+    }
+
+}

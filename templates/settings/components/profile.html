@@ -1,0 +1,85 @@
+<article class="settings-card">
+
+    <div class="settings-profile">
+
+        <div class="settings-avatar">
+
+            {{ account_initial }}
+
+        </div>
+
+        <div>
+
+            <h2>{{ account.full_name }}</h2>
+
+            <p>{{ account.email }}</p>
+
+            {% if account.is_email_verified %}
+
+                <span class="settings-verified">
+
+                    {{ settings_text.verified }}
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <form method="post"
+          action="{{ url_for('settings.profile') }}"
+          class="settings-form">
+
+        {{ profile_form.hidden_tag() }}
+
+        <div class="settings-field">
+
+            <label for="full_name">
+
+                {{ settings_text.full_name }}
+
+            </label>
+
+            {{ profile_form.full_name(
+                class="settings-input",
+                autocomplete="name",
+                maxlength=120
+            ) }}
+
+        </div>
+
+        <div class="settings-field">
+
+            <label for="account-email">
+
+                {{ settings_text.email }}
+
+            </label>
+
+            <input id="account-email"
+                   class="settings-input"
+                   type="email"
+                   value="{{ account.email }}"
+                   readonly>
+
+            <small>{{ settings_text.email_readonly }}</small>
+
+        </div>
+
+        <div class="settings-actions">
+
+            <button type="submit"
+                    class="settings-button settings-primary"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.save }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</article>

@@ -1,0 +1,108 @@
+<article class="st-card">
+
+    <header class="st-card-header">
+
+        <div>
+
+            <h2>{{ statistics_text.sources_title }}</h2>
+
+            <p>{{ statistics_text.sources_description }}</p>
+
+        </div>
+
+    </header>
+
+    <div class="st-sources">
+
+        {% for item in statistics.sources %}
+
+            {% set percent = (
+                item.total / metrics.total * 100
+            ) if metrics.total else 0 %}
+
+            <div class="st-source">
+
+                <div class="st-source-header">
+
+                    <div>
+
+                        <strong>
+
+                            {{ statistics_text.sources.get(
+                                item.name,
+                                statistics_text.sources.unknown
+                            ) }}
+
+                        </strong>
+
+                        <span data-number="{{ item.total }}">
+
+                            {{ item.total }}
+
+                        </span>
+
+                    </div>
+
+                    <strong>
+
+                        {{ "%.1f"|format(percent) }} %
+
+                    </strong>
+
+                </div>
+
+                <progress class="st-progress"
+                          value="{{ item.total }}"
+                          max="{{ metrics.total or 1 }}"
+                          aria-label="{{ statistics_text.sources.get(
+                              item.name,
+                              statistics_text.sources.unknown
+                          ) }}">
+
+                    {{ "%.1f"|format(percent) }} %
+
+                </progress>
+
+                <div class="st-source-details">
+
+                    <span>
+
+                        {{ statistics_text.metrics.delivered }}:
+
+                        <strong data-number="{{ item.delivered }}">
+
+                            {{ item.delivered }}
+
+                        </strong>
+
+                    </span>
+
+                    <span>
+
+                        {{ statistics_text.metrics.failed }}:
+
+                        <strong data-number="{{ item.failed }}">
+
+                            {{ item.failed }}
+
+                        </strong>
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="st-empty">
+
+                {{ statistics_text.empty }}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</article>

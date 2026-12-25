@@ -1,0 +1,134 @@
+{% from "components/icons.html" import icon %}
+
+<header class="navbar">
+
+    <div class="navbar-left">
+
+        <!-- Brand -->
+
+        <a
+            href="{{ home_url }}"
+            class="navbar-brand"
+        >
+
+            <span class="brand-logo" aria-hidden="true">
+                Y
+            </span>
+
+            <span class="brand-name">
+
+                {{ dashboard_text.brand }}
+
+            </span>
+
+        </a>
+
+        {% if is_preview %}
+
+            <span class="preview-badge">
+
+                {{ dashboard_text.preview_badge }}
+
+            </span>
+
+        {% endif %}
+
+        <!-- Mobile menu -->
+
+        <button
+            type="button"
+            id="sidebar-toggle"
+            class="menu-button"
+            aria-controls="dashboard-sidebar"
+            aria-expanded="false"
+            data-open-label="{{ dashboard_text.open_menu }}"
+            data-close-label="{{ dashboard_text.close_menu }}"
+        >
+
+            {{ dashboard_text.open_menu }}
+
+        </button>
+
+    </div>
+
+    <div class="navbar-right">
+
+        <!-- Notifications -->
+
+        <button
+            type="button"
+            class="notification-button"
+            aria-label="{{ dashboard_text.notifications }}"
+            title="{{ dashboard_text.coming_soon }}"
+            disabled
+        >
+
+            {{ icon("bell", 21) }}
+
+        </button>
+
+        <!-- Account -->
+
+        <details class="account-menu">
+
+            <summary aria-label="{{ dashboard_text.account }}">
+
+                <span class="account-avatar">
+
+                    {{ account_initial }}
+
+                </span>
+
+            </summary>
+
+            <div class="account-dropdown">
+
+                <div class="account-dropdown-title">
+
+                    {{ dashboard_text.account }}
+
+                </div>
+
+                {% if is_preview %}
+
+                    <p class="account-preview-text">
+
+                        {{ dashboard_text.preview_notice }}
+
+                    </p>
+
+                {% else %}
+
+                    <form
+                        action="{{ url_for('dashboard.logout') }}"
+                        method="POST"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="logout-button"
+                        >
+
+                            {{ icon("logout", 17) }}
+
+                            {{ dashboard_text.logout }}
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </details>
+
+    </div>
+
+</header>

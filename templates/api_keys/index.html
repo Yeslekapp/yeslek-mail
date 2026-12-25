@@ -1,0 +1,306 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+
+    {{ api_text.title }}
+
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/api_keys.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="api-keys-page">
+
+        <!-- Header -->
+
+        <header class="api-keys-header">
+
+            <div>
+
+                <h1>{{ api_text.title }}</h1>
+
+                <p>{{ api_text.description }}</p>
+
+            </div>
+
+            <a
+                href="{{ url_for('api_keys.create') }}"
+                class="api-button"
+            >
+
+                <span aria-hidden="true">+</span>
+
+                {{ api_text.create_key }}
+
+            </a>
+
+        </header>
+
+        {% if preview_mode %}
+
+            <div class="api-notice">
+
+                {{ api_text.preview_notice }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- Statistics -->
+
+        <div class="api-stats">
+
+            <article class="api-stat">
+
+                <span>{{ api_text.total }}</span>
+
+                <strong class="api-blue">
+
+                    {{ total_keys }}
+
+                </strong>
+
+            </article>
+
+            <article class="api-stat">
+
+                <span>{{ api_text.active_keys }}</span>
+
+                <strong class="api-green">
+
+                    {{ active_keys }}
+
+                </strong>
+
+            </article>
+
+            <article class="api-stat">
+
+                <span>{{ api_text.revoked_keys }}</span>
+
+                <strong class="api-red">
+
+                    {{ revoked_keys }}
+
+                </strong>
+
+            </article>
+
+        </div>
+
+        <!-- API keys list -->
+
+        <section class="api-card">
+
+            <h2>{{ api_text.my_keys }}</h2>
+
+            {% if keys %}
+
+                <div class="api-table-wrapper">
+
+                    <table class="api-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>{{ api_text.name }}</th>
+
+                                <th>{{ api_text.key }}</th>
+
+                                <th>{{ api_text.permissions }}</th>
+
+                                <th>{{ api_text.status }}</th>
+
+                                <th>{{ api_text.last_used }}</th>
+
+                                <th>{{ api_text.actions }}</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for key in keys %}
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong>{{ key.name }}</strong>
+
+                                        <small class="api-date">
+
+                                            {{ api_text.created_at }}:
+
+                                            {{ key.created_at.strftime('%d/%m/%Y') }}
+
+                                        </small>
+
+                                        {% if key.expires_at %}
+
+                                            <small class="api-date">
+
+                                                {{ api_text.expiration }}:
+
+                                                {{ key.expires_at.strftime('%d/%m/%Y') }}
+
+                                            </small>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <code>{{ key.masked_key }}</code>
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ api_text.scopes[key.scope] }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if key.is_revoked %}
+
+                                            <span class="api-badge is-revoked">
+
+                                                {{ api_text.revoked }}
+
+                                            </span>
+
+                                        {% elif key.is_expired %}
+
+                                            <span class="api-badge is-expired">
+
+                                                {{ api_text.expired }}
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="api-badge is-active">
+
+                                                {{ api_text.active }}
+
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if key.last_used_at %}
+
+                                            {{ key.last_used_at.strftime('%d/%m/%Y %H:%M') }}
+
+                                        {% else %}
+
+                                            {{ api_text.never_used }}
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if not key.is_revoked %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('api_keys.revoke', key_id=key.id) }}"
+                                                data-confirm="{{ api_text.revoke_confirm }}"
+                                                data-submit-once
+                                            >
+
+                                                {{ revoke_form.hidden_tag() }}
+
+                                                <button
+                                                    type="submit"
+                                                    class="api-button-danger"
+                                                    {% if preview_mode %}disabled{% endif %}
+                                                >
+
+                                                    {{ api_text.revoke }}
+
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="api-empty">
+
+                    <h3>{{ api_text.empty_title }}</h3>
+
+                    <p>{{ api_text.empty_description }}</p>
+
+                    <a
+                        class="api-button"
+                        href="{{ url_for('api_keys.create') }}"
+                    >
+
+                        {{ api_text.create_key }}
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <div class="api-notice">
+
+            {{ api_text.security_notice }}
+
+        </div>
+
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/api_keys.js') }}"
+        defer
+    ></script>
+
+{% endblock %}

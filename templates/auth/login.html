@@ -1,0 +1,122 @@
+{% extends "auth/base.html" %}
+
+{% block title %}
+    {{ auth_text.login_title }}
+{% endblock %}
+
+{% block content %}
+
+    <!-- Auth header -->
+
+    <div class="auth-header">
+
+        <h1 class="auth-title">
+            {{ auth_text.login_title }}
+        </h1>
+
+        <p class="auth-description">
+            {{ auth_text.login_description }}
+        </p>
+
+    </div>
+
+    <!-- Auth messages -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% set alerts = namespace(items=[]) %}
+
+        {% for category, message in messages %}
+
+            {% if message is defined and message and message | trim %}
+
+                {% set alerts.items = alerts.items + [(category, message)] %}
+
+            {% endif %}
+
+        {% endfor %}
+
+        {% if alerts.items %}
+
+            <div class="auth-messages" aria-live="polite">
+
+                {% for category, message in alerts.items %}
+
+                    <div
+                        class="auth-alert auth-alert-{{ category }}"
+                        role="{{ 'alert' if category == 'error' else 'status' }}"
+                    >
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+    <!-- Login form -->
+
+    <form
+        class="auth-form"
+        action="{{ url_for('auth.login') }}"
+        method="POST"
+    >
+
+        <!-- CSRF protection -->
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <!-- Email address -->
+
+        <div class="form-group">
+
+            <label
+                for="email"
+                class="form-label"
+            >
+                {{ auth_text.email_label }}
+            </label>
+
+            <input
+                class="form-input"
+                type="email"
+                id="email"
+                name="email"
+                value="{{ email | default('', true) }}"
+                placeholder="{{ auth_text.email_placeholder }}"
+                autocomplete="email"
+                inputmode="email"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="254"
+                required
+                autofocus
+            >
+
+        </div>
+
+        <!-- Submit button -->
+
+        <button
+            type="submit"
+            class="primary-button"
+        >
+            {{ auth_text.continue_button }}
+        </button>
+
+    </form>
+
+    <!-- Auth information -->
+
+    <p class="auth-information">
+        {{ auth_text.passwordless_description }}
+    </p>
+
+{% endblock %}

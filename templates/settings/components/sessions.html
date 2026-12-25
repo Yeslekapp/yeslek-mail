@@ -1,0 +1,111 @@
+<article class="settings-card">
+
+    <header class="settings-card-header">
+
+        <div>
+
+            <h2>{{ settings_text.sections.sessions }}</h2>
+
+            <p>{{ settings_text.sessions_description }}</p>
+
+        </div>
+
+        <form method="post"
+              action="{{ url_for('settings.revoke_all_sessions') }}"
+              data-confirm="{{ settings_text.revoke_confirm }}">
+
+            {{ action_form.hidden_tag() }}
+
+            <button type="submit"
+                    class="settings-button settings-danger"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.revoke_others }}
+
+            </button>
+
+        </form>
+
+    </header>
+
+    {% for item in active_sessions %}
+
+        <div class="settings-security-row">
+
+            <div>
+
+                <strong>
+
+                    {% if item.token_hash == current_session_hash %}
+
+                        {{ settings_text.current_session }}
+
+                    {% else %}
+
+                        {{ settings_text.other_session }}
+
+                    {% endif %}
+
+                </strong>
+
+                <p>
+
+                    {{ settings_text.connected_at }}:
+
+                    {{ item.created_at.strftime("%Y-%m-%d %H:%M") }} UTC
+
+                </p>
+
+                <p>
+
+                    {{ settings_text.expires_at }}:
+
+                    {{ item.expires_at.strftime("%Y-%m-%d %H:%M") }} UTC
+
+                </p>
+
+            </div>
+
+            {% if item.token_hash != current_session_hash %}
+
+                <form method="post"
+                      action="{{ url_for(
+                          'settings.revoke_session',
+                          session_id=item.id
+                      ) }}"
+                      data-confirm="{{ settings_text.revoke_confirm }}">
+
+                    {{ action_form.hidden_tag() }}
+
+                    <button type="submit"
+                            class="settings-button settings-danger">
+
+                        {{ settings_text.revoke }}
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <span class="settings-verified">
+
+                    {{ settings_text.active }}
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <p class="settings-empty">
+
+            {{ settings_text.no_sessions }}
+
+        </p>
+
+    {% endfor %}
+
+</article>

@@ -1,0 +1,65 @@
+{% if is_preview %}
+    <div class="ct-notice">
+        {{ contact_text.preview_notice }}
+    </div>
+{% endif %}
+
+<form method="post"
+      class="ct-form"
+      data-single-submit>
+
+    {{ form.hidden_tag() }}
+
+    {% if form.errors %}
+        <div class="ct-error">
+            {{ contact_text.errors.invalid_form }}
+        </div>
+    {% endif %}
+
+    <article class="ct-card">
+
+        <div class="ct-field">
+
+            <label for="name">
+                {{ contact_text.list_name }}
+            </label>
+
+            {{ form.name(
+                class_="ct-input",
+                maxlength=120
+            ) }}
+
+        </div>
+
+        <div class="ct-field">
+
+            <label for="description">
+                {{ contact_text.list_description }}
+            </label>
+
+            {{ form.description(
+                class_="ct-input",
+                maxlength=500,
+                rows=5
+            ) }}
+
+        </div>
+
+    </article>
+
+    <div class="ct-actions ct-end">
+
+        <a class="ct-button ct-secondary"
+           href="{{ url_for('contact_lists.index') }}">
+            {{ contact_text.cancel }}
+        </a>
+
+        <button type="submit"
+                class="ct-button ct-primary"
+                {% if is_preview %}disabled{% endif %}>
+            {{ contact_text.save }}
+        </button>
+
+    </div>
+
+</form>

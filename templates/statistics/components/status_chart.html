@@ -1,0 +1,53 @@
+<article class="st-card st-status-card">
+
+    <header class="st-card-header">
+
+        <div>
+
+            <h2>{{ statistics_text.status_title }}</h2>
+
+            <p>{{ statistics_text.status_description }}</p>
+
+        </div>
+
+    </header>
+
+    <div class="st-donut-container">
+
+        <canvas id="statistics-status-chart"
+                role="img"
+                aria-label="{{ statistics_text.status_title }}">
+
+            {{ statistics_text.status_description }}
+
+        </canvas>
+
+    </div>
+
+    <div class="st-status-list">
+
+        {% for status, count in metrics.statuses.items() %}
+
+            <div class="st-status-row">
+
+                <span class="st-status-name">
+
+                    <i class="st-dot st-status-{{ status }}"></i>
+
+                    {{ statistics_text.statuses[status] }}
+
+                </span>
+
+                <strong data-number="{{ count }}">
+
+                    {{ count }}
+
+                </strong>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</article>

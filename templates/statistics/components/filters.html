@@ -1,0 +1,91 @@
+<article class="st-card">
+
+    <form method="get"
+          action="{{ url_for('statistics.index') }}"
+          class="st-filters"
+          id="statistics-filter">
+
+        <div class="st-field">
+
+            <label for="period">
+
+                {{ statistics_text.period }}
+
+            </label>
+
+            <select name="period"
+                    id="period"
+                    class="st-input">
+
+                {% for value, label in form.period.choices %}
+
+                    <option value="{{ value }}"
+                        {% if period.name == value %}
+                            selected
+                        {% endif %}>
+
+                        {{ statistics_text.periods[value] }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="st-custom-dates"
+             id="statistics-custom-dates">
+
+            <div class="st-field">
+
+                <label for="start">
+
+                    {{ statistics_text.start_date }}
+
+                </label>
+
+                <input type="date"
+                       id="start"
+                       name="start"
+                       value="{{ period.start }}"
+                       class="st-input">
+
+            </div>
+
+            <div class="st-field">
+
+                <label for="end">
+
+                    {{ statistics_text.end_date }}
+
+                </label>
+
+                <input type="date"
+                       id="end"
+                       name="end"
+                       value="{{ period.end }}"
+                       class="st-input">
+
+            </div>
+
+        </div>
+
+        <button type="submit"
+                class="st-button st-primary">
+
+            {{ statistics_text.apply }}
+
+        </button>
+
+    </form>
+
+    <div class="st-period-caption">
+
+        {{ period.start }} — {{ period.end }}
+
+        · {{ statistics_text.timezone }}
+
+    </div>
+
+</article>

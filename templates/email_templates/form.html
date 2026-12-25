@@ -1,0 +1,256 @@
+<form
+    method="post"
+    class="et-form"
+    id="email-template-form"
+    data-single-submit
+>
+
+    {{ form.hidden_tag() }}
+
+    {% for field in form %}
+
+        {% for error in field.errors %}
+
+            <div class="et-error" role="alert">
+
+                {{ template_text.errors.get(
+                    error,
+                    template_text.errors.invalid_form
+                ) }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endfor %}
+
+    <div class="et-card">
+
+        <h2>{{ template_text.information }}</h2>
+
+        <div class="et-fields">
+
+            <div class="et-field">
+
+                <label for="name">
+                    {{ template_text.name }}
+                </label>
+
+                {{ form.name(
+                    class_="et-input",
+                    placeholder=template_text.name_placeholder,
+                    maxlength=120
+                ) }}
+
+            </div>
+
+            <div class="et-field">
+
+                <label for="description">
+                    {{ template_text.template_description }}
+                </label>
+
+                {{ form.description(
+                    class_="et-input",
+                    rows=3,
+                    maxlength=500
+                ) }}
+
+            </div>
+
+            <div class="et-field">
+
+                <label for="subject">
+                    {{ template_text.subject }}
+                </label>
+
+                {{ form.subject(
+                    class_="et-input",
+                    maxlength=255,
+                    placeholder=template_text.subject_placeholder
+                ) }}
+
+            </div>
+
+            <div class="et-field">
+
+                <label for="body_format">
+                    {{ template_text.format }}
+                </label>
+
+                <select
+                    name="body_format"
+                    id="body_format"
+                    class="et-input"
+                >
+
+                    {% for value, label in form.body_format.choices %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if form.body_format.data == value %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ template_text.formats[value] }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="et-card">
+
+        <h2>{{ template_text.content }}</h2>
+
+        <div
+            class="et-toolbar"
+            id="et-html-toolbar"
+            {% if form.body_format.data != "html" %}
+                hidden
+            {% endif %}
+        >
+
+            <button
+                type="button"
+                data-tag="strong"
+                aria-label="{{ template_text.bold }}"
+            >
+                <strong>B</strong>
+            </button>
+
+            <button
+                type="button"
+                data-tag="em"
+                aria-label="{{ template_text.italic }}"
+            >
+                <em>I</em>
+            </button>
+
+            <button
+                type="button"
+                data-tag="u"
+                aria-label="{{ template_text.underline }}"
+            >
+                <u>U</u>
+            </button>
+
+            <button
+                type="button"
+                data-tag="p"
+            >
+                {{ template_text.paragraph }}
+            </button>
+
+            <button
+                type="button"
+                data-tag="h2"
+            >
+                {{ template_text.heading }}
+            </button>
+
+        </div>
+
+        <div class="et-field">
+
+            <label for="body">
+                {{ template_text.content }}
+            </label>
+
+            {{ form.body(
+                class_="et-input et-editor",
+                rows=14,
+                maxlength=500000,
+                placeholder=template_text.body_placeholder
+            ) }}
+
+        </div>
+
+    </div>
+
+    <div class="et-card">
+
+        <h2>{{ template_text.variables }}</h2>
+
+        <p class="et-muted">
+
+            {{ template_text.variables_hint }}
+
+        </p>
+
+        <div class="et-variable-insert">
+
+            <input
+                type="text"
+                id="et-variable-name"
+                class="et-input"
+                maxlength="64"
+                placeholder="{{ template_text.variable_placeholder }}"
+                aria-label="{{ template_text.variables }}"
+                pattern="[A-Za-z_][A-Za-z0-9_]{0,63}"
+            >
+
+            <button
+                type="button"
+                class="et-button et-secondary"
+                id="et-insert-variable"
+            >
+                {{ template_text.insert_variable }}
+            </button>
+
+        </div>
+
+        <div
+            class="et-variable-list"
+            id="et-detected-variables"
+            aria-live="polite"
+        ></div>
+
+        <div class="et-notice">
+
+            {{ template_text.security_notice }}
+
+        </div>
+
+    </div>
+
+    <div class="et-card">
+
+        <label class="et-checkbox">
+
+            {{ form.is_active() }}
+
+            <span>{{ template_text.active_template }}</span>
+
+        </label>
+
+    </div>
+
+    <div class="et-form-actions">
+
+        <a
+            href="{{ url_for('templates.index') }}"
+            class="et-button et-secondary"
+        >
+            {{ template_text.cancel }}
+        </a>
+
+        <button
+            type="submit"
+            class="et-button et-primary"
+            {% if is_preview %}disabled{% endif %}
+        >
+            {{ template_text.save }}
+        </button>
+
+    </div>
+
+</form>

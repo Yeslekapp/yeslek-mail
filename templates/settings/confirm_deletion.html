@@ -1,0 +1,81 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ settings_text.confirm_code }}
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/settings.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="settings-page">
+
+    <a class="settings-back"
+       href="{{ url_for('settings.privacy') }}">
+
+        {{ settings_text.back }}
+
+    </a>
+
+    <article class="settings-card settings-confirm-card">
+
+        <h2>{{ settings_text.confirm_code }}</h2>
+
+        <p>{{ settings_text.code_description }}</p>
+
+        <form method="post"
+              action="{{ url_for('settings.confirm_deletion') }}"
+              class="settings-form">
+
+            {{ deletion_form.hidden_tag() }}
+
+            <div class="settings-field">
+
+                <label for="code">
+
+                    {{ settings_text.otp_code }}
+
+                </label>
+
+                {{ deletion_form.code(
+                    class="settings-input settings-otp",
+                    inputmode="numeric",
+                    autocomplete="one-time-code",
+                    maxlength=6,
+                    pattern="[0-9]{6}",
+                    required=true
+                ) }}
+
+            </div>
+
+            <button type="submit"
+                    class="settings-button settings-danger">
+
+                {{ settings_text.confirm_deletion }}
+
+            </button>
+
+        </form>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script defer
+            src="{{ url_for('static', filename='js/settings.js') }}">
+    </script>
+
+{% endblock %}

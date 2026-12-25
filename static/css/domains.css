@@ -1,0 +1,487 @@
+/* ---------------------------
+   Domain page
+--------------------------- */
+
+.domains-page {
+    --domain-primary: #2459df;
+    --domain-text: #111827;
+    --domain-muted: #64748b;
+    --domain-border: #e2e8f0;
+    --domain-green: #16a34a;
+    --domain-orange: #d97706;
+    --domain-red: #dc2626;
+
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    color: var(--domain-text);
+}
+
+.domains-page *,
+.domains-page *::before,
+.domains-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* ---------------------------
+   Header
+--------------------------- */
+
+.domains-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.domains-header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.domains-header p {
+    margin: 0;
+    color: var(--domain-muted);
+    line-height: 1.6;
+}
+
+
+/* ---------------------------
+   Buttons
+--------------------------- */
+
+.domains-button,
+.domains-button-secondary,
+.domains-button-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.domains-button {
+    background: var(--domain-primary);
+    color: #fff;
+}
+
+.domains-button:hover {
+    background: #1d4ed8;
+}
+
+.domains-button-secondary {
+    background: #fff;
+    color: var(--domain-text);
+    border-color: var(--domain-border);
+}
+
+.domains-button-secondary:hover {
+    background: #f8fafc;
+}
+
+.domains-button-danger {
+    background: var(--domain-red);
+    color: #fff;
+}
+
+.domains-button-danger:hover {
+    background: #b91c1c;
+}
+
+.domains-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.domains-page button:focus-visible,
+.domains-page a:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 3px;
+}
+
+
+/* ---------------------------
+   Statistics
+--------------------------- */
+
+.domains-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.domains-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--domain-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.domains-stat span {
+    font-size: 14px;
+    color: var(--domain-muted);
+}
+
+.domains-stat strong {
+    font-size: 34px;
+    font-weight: 750;
+}
+
+.domains-blue {
+    color: var(--domain-primary);
+}
+
+.domains-green {
+    color: var(--domain-green);
+}
+
+.domains-orange {
+    color: var(--domain-orange);
+}
+
+
+/* ---------------------------
+   Cards
+--------------------------- */
+
+.domains-card {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid var(--domain-border);
+    border-radius: 16px;
+    min-width: 0;
+}
+
+.domains-card h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.domains-card p {
+    color: var(--domain-muted);
+    line-height: 1.6;
+}
+
+.domains-notice {
+    padding: 14px 18px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    color: #1e40af;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ---------------------------
+   Domain table
+--------------------------- */
+
+.domains-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.domains-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.domains-table th {
+    padding: 14px 12px;
+    background: #f8fafc;
+    color: var(--domain-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.domains-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+.domains-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* ---------------------------
+   Status badges
+--------------------------- */
+
+.domains-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.domains-badge.is-verified {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.domains-badge.is-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+
+/* ---------------------------
+   Links
+--------------------------- */
+
+.domains-link,
+.domains-back {
+    color: var(--domain-primary);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.domains-link:hover,
+.domains-back:hover {
+    text-decoration: underline;
+}
+
+
+/* ---------------------------
+   Empty state
+--------------------------- */
+
+.domains-empty {
+    padding: 48px 16px;
+    text-align: center;
+}
+
+.domains-empty h3 {
+    margin: 0 0 12px;
+}
+
+.domains-empty p {
+    margin-bottom: 24px;
+}
+
+
+/* ---------------------------
+   Forms
+--------------------------- */
+
+.domains-form-card {
+    max-width: 760px;
+    width: 100%;
+}
+
+.domains-form {
+    display: grid;
+    gap: 24px;
+}
+
+.domains-form-group {
+    display: grid;
+    gap: 10px;
+}
+
+.domains-form-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.domains-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    background: #fff;
+    color: var(--domain-text);
+}
+
+.domains-input:focus {
+    border-color: var(--domain-primary);
+    outline: 3px solid #dbeafe;
+}
+
+.domains-form-group small,
+.domains-dns-card small {
+    color: var(--domain-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.domains-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+
+/* ---------------------------
+   DNS records
+--------------------------- */
+
+.domains-dns-card {
+    display: grid;
+    gap: 18px;
+}
+
+.domains-dns-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.domains-dns-header h2 {
+    margin: 0;
+}
+
+.domains-record {
+    display: grid;
+    gap: 8px;
+}
+
+.domains-record > span {
+    color: var(--domain-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.domains-copy-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--domain-border);
+    border-radius: 8px;
+}
+
+.domains-copy-row code {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.domains-copy {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--domain-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--domain-primary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+
+/* ---------------------------
+   Danger zone
+--------------------------- */
+
+.domains-danger-zone {
+    border-color: #fecaca;
+}
+
+.domains-danger-zone h2 {
+    color: var(--domain-red);
+}
+
+
+/* ---------------------------
+   Responsive
+--------------------------- */
+
+@media (max-width: 768px) {
+
+    .domains-page {
+        gap: 18px;
+    }
+
+    .domains-stats {
+        gap: 10px;
+    }
+
+    .domains-stat {
+        padding: 16px;
+    }
+
+    .domains-stat strong {
+        font-size: 26px;
+    }
+
+    .domains-card {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .domains-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .domains-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .domains-stat {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .domains-actions {
+        flex-direction: column-reverse;
+    }
+
+    .domains-actions > * {
+        width: 100%;
+    }
+
+    .domains-copy-row {
+        flex-wrap: wrap;
+    }
+
+    .domains-copy-row code {
+        flex-basis: 100%;
+    }
+
+    .domains-copy {
+        margin-left: auto;
+    }
+
+}

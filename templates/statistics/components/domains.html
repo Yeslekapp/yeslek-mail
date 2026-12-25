@@ -1,0 +1,114 @@
+<article class="st-card">
+
+    <header class="st-card-header">
+
+        <div>
+
+            <h2>{{ statistics_text.domains_title }}</h2>
+
+            <p>{{ statistics_text.domains_description }}</p>
+
+        </div>
+
+    </header>
+
+    <div class="st-table-wrapper">
+
+        <table class="st-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>{{ statistics_text.domain }}</th>
+
+                    <th>{{ statistics_text.metrics.total }}</th>
+
+                    <th>{{ statistics_text.metrics.sent }}</th>
+
+                    <th>{{ statistics_text.metrics.delivered }}</th>
+
+                    <th>{{ statistics_text.metrics.failed }}</th>
+
+                    <th>{{ statistics_text.metrics.bounced }}</th>
+
+                    <th>{{ statistics_text.metrics.delivery_rate }}</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in statistics.domains %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ item.name }}</strong>
+
+                        </td>
+
+                        <td data-number="{{ item.total }}">
+                            {{ item.total }}
+                        </td>
+
+                        <td data-number="{{ item.sent }}">
+                            {{ item.sent }}
+                        </td>
+
+                        <td data-number="{{ item.delivered }}">
+                            {{ item.delivered }}
+                        </td>
+
+                        <td data-number="{{ item.failed }}">
+                            {{ item.failed }}
+                        </td>
+
+                        <td data-number="{{ item.bounced }}">
+                            {{ item.bounced }}
+                        </td>
+
+                        <td>
+
+                            {% if item.delivery_rate is none %}
+
+                                —
+
+                            {% else %}
+
+                                <span class="st-rate">
+
+                                    {{ "%.2f"|format(item.delivery_rate) }} %
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="st-empty">
+
+                            {{ statistics_text.empty }}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</article>

@@ -1,0 +1,226 @@
+{% extends "auth/base.html" %}
+
+{% block title %}
+    {{ auth_text.otp_title }}
+{% endblock %}
+
+{% block content %}
+
+    <!-- Auth header -->
+
+    <div class="auth-header">
+
+        <h1 class="auth-title">
+            {{ auth_text.otp_title }}
+        </h1>
+
+        <p class="auth-description">
+            {{ auth_text.otp_description }}
+        </p>
+
+        {% if masked_email | default('', true) | trim %}
+
+            <p class="recipient-email">
+                {{ masked_email }}
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Auth messages -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% set alerts = namespace(items=[]) %}
+
+        {% for category, message in messages %}
+
+            {% if message is defined and message and message | trim %}
+
+                {% set alerts.items = alerts.items + [(category, message)] %}
+
+            {% endif %}
+
+        {% endfor %}
+
+        {% if alerts.items %}
+
+            <div
+                class="auth-messages"
+                aria-live="polite"
+            >
+
+                {% for category, message in alerts.items %}
+
+                    <div
+                        class="auth-alert auth-alert-{{ category }}"
+                        role="{{ 'alert' if category == 'error' else 'status' }}"
+                    >
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+    <!-- Preview mode information -->
+
+    {% if config.get('PREVIEW_ONLY', false) %}
+
+        {% if auth_text.preview_code_notice | default('', true) | trim %}
+
+            <p
+                class="auth-information"
+                role="status"
+            >
+                {{ auth_text.preview_code_notice }}
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- OTP verification -->
+
+    <form
+        class="auth-form"
+        action="{{ url_for('auth.otp') }}"
+        method="POST"
+    >
+
+        <!-- CSRF protection -->
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <!-- Verification code -->
+
+        <div class="form-group">
+
+            <label
+                for="code"
+                class="form-label"
+            >
+                {{ auth_text.otp_label }}
+            </label>
+
+            <input
+                class="form-input otp-input"
+                type="text"
+                id="code"
+                name="code"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                autocapitalize="none"
+                spellcheck="false"
+                pattern="[0-9]{4}"
+                minlength="4"
+                maxlength="4"
+                placeholder="••••"
+                aria-describedby="otp-expiration"
+                required
+                autofocus
+            >
+
+            <small
+                class="form-hint"
+                id="otp-expiration"
+            >
+                {{ auth_text.otp_expiration }}
+            </small>
+
+        </div>
+
+        <!-- Verify button -->
+
+        <button
+            type="submit"
+            class="primary-button"
+        >
+            {{ auth_text.verify_button }}
+        </button>
+
+    </form>
+
+    <!-- Resend countdown -->
+
+    {% set wait = [0, resend_wait | default(60) | int] | max %}
+
+    <!-- Resend OTP -->
+
+    <form
+        class="resend-form"
+        action="{{ url_for('auth.resend_otp') }}"
+        method="POST"
+    >
+
+        <!-- CSRF protection -->
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <!-- Resend button -->
+
+        <button
+            type="submit"
+            id="resend-button"
+            class="text-button"
+            data-wait="{{ wait }}"
+            data-ready="{{ auth_text.resend_button }}"
+            data-countdown="{{ auth_text.resend_countdown }}"
+            {% if wait > 0 %}disabled{% endif %}
+        >
+
+            {% if wait > 0 %}
+
+                {{ auth_text.resend_countdown | replace('{time}', wait ~ 's') }}
+
+            {% else %}
+
+                {{ auth_text.resend_button }}
+
+            {% endif %}
+
+        </button>
+
+    </form>
+
+    <!-- Change email -->
+
+    <div class="auth-navigation">
+
+        <a
+            href="{{ url_for('auth.login') }}"
+            class="auth-link"
+        >
+            {{ auth_text.change_email }}
+        </a>
+
+    </div>
+
+{% endblock %}
+
+
+<!-- OTP scripts -->
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/otp.js') }}"
+        defer
+    ></script>
+
+{% endblock %}

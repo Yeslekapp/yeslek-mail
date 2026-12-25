@@ -1,0 +1,253 @@
+# ---------------------------
+# Cloud Build substitutions
+# ---------------------------
+
+substitutions:
+
+  _REGION: europe-west1
+
+  _SERVICE: yeslek-mail
+
+  _REPOSITORY: yeslek-mail
+
+  _MIGRATION_JOB: yeslek-mail-migrate
+
+  _INSTANCE_CONNECTION_NAME: ""
+
+  _DB_NAME: yeslek_mail
+
+  _DB_USER: yeslek_mail
+
+  _RUNTIME_SERVICE_ACCOUNT: ""
+
+  _VPC_NETWORK: ""
+
+  _VPC_SUBNET: ""
+
+  _SMTP_HOST: ""
+
+  _SMTP_PORT: "587"
+
+  _SMTP_FROM_EMAIL: ""
+
+  _SECRET_VERSION: "latest"
+
+
+# ---------------------------
+# Build steps
+# ---------------------------
+
+steps:
+
+  # ---------------------------
+  # Validate configuration
+  # ---------------------------
+
+  - id: validate-configuration
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        test -n "${_INSTANCE_CONNECTION_NAME}"
+
+        test -n "${_RUNTIME_SERVICE_ACCOUNT}"
+
+        test -n "${_SMTP_HOST}"
+
+        test -n "${_SMTP_FROM_EMAIL}"
+
+        if [ -n "${_VPC_NETWORK}" ] || [ -n "${_VPC_SUBNET}" ]; then
+
+          test -n "${_VPC_NETWORK}"
+
+          test -n "${_VPC_SUBNET}"
+
+        fi
+
+
+  # ---------------------------
+  # Build Docker image
+  # ---------------------------
+
+  - id: build-image
+
+    name: gcr.io/cloud-builders/docker
+
+    args:
+
+      - build
+
+      - --tag
+
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$BUILD_ID
+
+      - .
+
+
+  # ---------------------------
+  # Publish Docker image
+  # ---------------------------
+
+  - id: push-image
+
+    name: gcr.io/cloud-builders/docker
+
+    args:
+
+      - push
+
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$BUILD_ID
+
+
+  # ---------------------------
+  # Configure migration job
+  # ---------------------------
+
+  - id: configure-migration-job
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        NETWORK_ARGS=()
+
+        if [ -n "${_VPC_NETWORK}" ]; then
+
+          NETWORK_ARGS+=(
+
+            "--network=${_VPC_NETWORK}"
+
+            "--subnet=${_VPC_SUBNET}"
+
+            "--vpc-egress=private-ranges-only"
+
+          )
+
+        fi
+
+        gcloud run jobs deploy "${_MIGRATION_JOB}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$BUILD_ID" \
+          --service-account="${_RUNTIME_SERVICE_ACCOUNT}" \
+          --set-cloudsql-instances="${_INSTANCE_CONNECTION_NAME}" \
+          --set-env-vars="APP_ENV=production,PREVIEW_ONLY=false,INSTANCE_CONNECTION_NAME=${_INSTANCE_CONNECTION_NAME},DB_NAME=${_DB_NAME},DB_USER=${_DB_USER}" \
+          --set-secrets="SECRET_KEY=yeslek-mail-secret-key:${_SECRET_VERSION},OTP_PEPPER=yeslek-mail-otp-pepper:${_SECRET_VERSION},DB_PASSWORD=yeslek-mail-db-password:${_SECRET_VERSION},REDIS_URL=yeslek-mail-redis-url:${_SECRET_VERSION},CELERY_BROKER_URL=yeslek-mail-celery-broker:${_SECRET_VERSION}" \
+          --command=python \
+          --args=-m,flask,--app,app,db,upgrade \
+          --tasks=1 \
+          --parallelism=1 \
+          --max-retries=0 \
+          --task-timeout=600s \
+          --cpu=1 \
+          --memory=512Mi \
+          "$${NETWORK_ARGS[@]}" \
+          --quiet
+
+
+  # ---------------------------
+  # Execute database migrations
+  # ---------------------------
+
+  - id: execute-migrations
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: gcloud
+
+    args:
+
+      - run
+
+      - jobs
+
+      - execute
+
+      - ${_MIGRATION_JOB}
+
+      - --project=$PROJECT_ID
+
+      - --region=${_REGION}
+
+      - --wait
+
+      - --quiet
+
+
+  # ---------------------------
+  # Deploy Cloud Run service
+  # ---------------------------
+
+  - id: deploy-service
+
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+    entrypoint: bash
+
+    args:
+
+      - -ceu
+
+      - |
+
+        NETWORK_ARGS=()
+
+        if [ -n "${_VPC_NETWORK}" ]; then
+
+          NETWORK_ARGS+=(
+
+            "--network=${_VPC_NETWORK}"
+
+            "--subnet=${_VPC_SUBNET}"
+
+            "--vpc-egress=private-ranges-only"
+
+          )
+
+        fi
+
+        gcloud run deploy "${_SERVICE}" \
+          --project="$PROJECT_ID" \
+          --region="${_REGION}" \
+          --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_SERVICE}:$BUILD_ID" \
+          --service-account="${_RUNTIME_SERVICE_ACCOUNT}" \
+          --add-cloudsql-instances="${_INSTANCE_CONNECTION_NAME}" \
+          --update-env-vars="APP_ENV=production,PREVIEW_ONLY=false,SESSION_COOKIE_SECURE=true,INSTANCE_CONNECTION_NAME=${_INSTANCE_CONNECTION_NAME},DB_NAME=${_DB_NAME},DB_USER=${_DB_USER},SMTP_HOST=${_SMTP_HOST},SMTP_PORT=${_SMTP_PORT},SMTP_FROM_EMAIL=${_SMTP_FROM_EMAIL},SMTP_USE_TLS=true,SMTP_USE_SSL=false,PROXY_X_FOR=1,PROXY_X_PROTO=1,WEB_CONCURRENCY=2,GUNICORN_THREADS=4" \
+          --update-secrets="SECRET_KEY=yeslek-mail-secret-key:${_SECRET_VERSION},OTP_PEPPER=yeslek-mail-otp-pepper:${_SECRET_VERSION},DB_PASSWORD=yeslek-mail-db-password:${_SECRET_VERSION},REDIS_URL=yeslek-mail-redis-url:${_SECRET_VERSION},CELERY_BROKER_URL=yeslek-mail-celery-broker:${_SECRET_VERSION},SMTP_USERNAME=yeslek-mail-smtp-username:${_SECRET_VERSION},SMTP_PASSWORD=yeslek-mail-smtp-password:${_SECRET_VERSION}" \
+          --remove-env-vars=DATABASE_URL \
+          --port=8080 \
+          --cpu=1 \
+          --memory=1Gi \
+          --concurrency=8 \
+          --min-instances=0 \
+          --max-instances=5 \
+          --timeout=120s \
+          --no-traffic \
+          --tag=candidate \
+          "$${NETWORK_ARGS[@]}" \
+          --quiet
+
+
+# ---------------------------
+# Build configuration
+# ---------------------------
+
+options:
+
+  logging: CLOUD_LOGGING_ONLY
+
+
+timeout: 1800s

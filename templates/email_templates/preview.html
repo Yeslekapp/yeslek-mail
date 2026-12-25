@@ -1,0 +1,35 @@
+{% if rendered %}
+
+    <div class="et-preview">
+
+        <h3>{{ template_text.preview_result }}</h3>
+
+        <div class="et-preview-subject">
+
+            <span>{{ template_text.subject }}</span>
+
+            <strong>{{ rendered.subject }}</strong>
+
+        </div>
+
+        {% if rendered.text_body %}
+
+            <pre class="et-source">{{ rendered.text_body }}</pre>
+
+        {% endif %}
+
+        {% if rendered.html_body %}
+
+            <p class="et-muted">
+
+                {{ template_text.html_preview_notice }}
+
+            </p>
+
+            <pre class="et-source">{{ rendered.html_body }}</pre>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}

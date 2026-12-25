@@ -1,0 +1,23 @@
+{% from "components/icons.html" import icon %}
+
+<article class="stat-card stat-{{ metric.color }}">
+
+    <div class="stat-icon">
+
+        {{ icon(metric.icon, 23) }}
+
+    </div>
+
+    <div class="stat-label">
+
+        {{ metric.label }}
+
+    </div>
+
+    <div class="stat-value">
+
+        {{ metric.value }}
+
+    </div>
+
+</article>

@@ -1,0 +1,137 @@
+{% if is_preview %}
+    <div class="ct-notice">
+        {{ contact_text.preview_notice }}
+    </div>
+{% endif %}
+
+<form method="post" class="ct-form" data-single-submit>
+
+    {{ form.hidden_tag() }}
+
+    {% if form.errors %}
+        <div class="ct-error" role="alert">
+            {{ contact_text.errors.invalid_form }}
+        </div>
+    {% endif %}
+
+    <article class="ct-card">
+
+        <h2>{{ contact_text.information }}</h2>
+
+        <div class="ct-form-grid">
+
+            <div class="ct-field ct-full">
+
+                <label for="email">{{ contact_text.email }}</label>
+
+                {{ form.email(
+                    class_="ct-input",
+                    type="email",
+                    maxlength=254,
+                    autocomplete="email"
+                ) }}
+
+            </div>
+
+            <div class="ct-field">
+
+                <label for="first_name">{{ contact_text.first_name }}</label>
+
+                {{ form.first_name(
+                    class_="ct-input",
+                    maxlength=100,
+                    autocomplete="given-name"
+                ) }}
+
+            </div>
+
+            <div class="ct-field">
+
+                <label for="last_name">{{ contact_text.last_name }}</label>
+
+                {{ form.last_name(
+                    class_="ct-input",
+                    maxlength=100,
+                    autocomplete="family-name"
+                ) }}
+
+            </div>
+
+            <div class="ct-field ct-full">
+
+                <label for="phone">{{ contact_text.phone }}</label>
+
+                {{ form.phone(
+                    class_="ct-input",
+                    type="tel",
+                    maxlength=32,
+                    autocomplete="tel"
+                ) }}
+
+            </div>
+
+        </div>
+
+    </article>
+
+    <article class="ct-card">
+
+        <h2>{{ contact_text.consent }}</h2>
+
+        <div class="ct-notice">
+            {{ contact_text.consent_notice }}
+        </div>
+
+        <div class="ct-field">
+
+            <label for="consent_status">{{ contact_text.status }}</label>
+
+            <select name="consent_status"
+                    id="consent_status"
+                    class="ct-input">
+
+                {% for value, label in form.consent_status.choices %}
+
+                    <option value="{{ value }}"
+                        {% if form.consent_status.data == value %}selected{% endif %}>
+                        {{ contact_text.statuses[value] }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="ct-field">
+
+            <label for="consent_source">
+                {{ contact_text.consent_source }}
+            </label>
+
+            {{ form.consent_source(
+                class_="ct-input",
+                maxlength=255,
+                placeholder=contact_text.consent_placeholder
+            ) }}
+
+        </div>
+
+    </article>
+
+    <div class="ct-actions ct-end">
+
+        <a class="ct-button ct-secondary"
+           href="{{ url_for('contacts.index') }}">
+            {{ contact_text.cancel }}
+        </a>
+
+        <button type="submit"
+                class="ct-button ct-primary"
+                {% if is_preview %}disabled{% endif %}>
+            {{ contact_text.save }}
+        </button>
+
+    </div>
+
+</form>

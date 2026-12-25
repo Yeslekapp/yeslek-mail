@@ -1,0 +1,25 @@
+<nav class="settings-navigation"
+     aria-label="{{ settings_text.title }}">
+
+    {% for section in [
+        "profile",
+        "security",
+        "sessions",
+        "preferences",
+        "notifications",
+        "privacy"
+    ] %}
+
+        <a href="{{ url_for('settings.index', section=section) }}"
+           class="settings-tab {% if active_section == section %}active{% endif %}"
+           {% if active_section == section %}
+               aria-current="page"
+           {% endif %}>
+
+            {{ settings_text.sections[section] }}
+
+        </a>
+
+    {% endfor %}
+
+</nav>

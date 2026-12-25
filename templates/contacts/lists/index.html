@@ -1,0 +1,67 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}{{ contact_text.lists }}{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/contacts.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="contacts-page">
+
+    <a class="ct-link" href="{{ url_for('contacts.index') }}">
+        &larr; {{ contact_text.back }}
+    </a>
+
+    <header class="ct-header">
+
+        <h1>{{ contact_text.lists }}</h1>
+
+        <a class="ct-button ct-primary"
+           href="{{ url_for('contact_lists.create') }}">
+            + {{ contact_text.create_list }}
+        </a>
+
+    </header>
+
+    {% if is_preview %}
+        <div class="ct-notice">{{ contact_text.preview_notice }}</div>
+    {% endif %}
+
+    <div class="ct-list-grid">
+
+        {% for item in lists %}
+
+            <article class="ct-card">
+
+                <h2>{{ item.name }}</h2>
+
+                <p class="ct-muted">{{ item.description or "" }}</p>
+
+                <p>
+                    {{ contact_text.member_count.format(count=counts[item.id]) }}
+                </p>
+
+                <a class="ct-button ct-secondary"
+                   href="{{ url_for('contact_lists.detail', list_id=item.id) }}">
+                    {{ contact_text.view }}
+                </a>
+
+            </article>
+
+        {% else %}
+
+            <article class="ct-card ct-empty">
+                {{ contact_text.empty_lists }}
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

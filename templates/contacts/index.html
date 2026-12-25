@@ -1,0 +1,205 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}{{ contact_text.title }}{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/contacts.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="contacts-page">
+
+    <header class="ct-header">
+        <div>
+            <h1>{{ contact_text.title }}</h1>
+            <p>{{ contact_text.description }}</p>
+        </div>
+
+        <a class="ct-button ct-primary"
+           href="{{ url_for('contacts.create') }}">
+            + {{ contact_text.add }}
+        </a>
+    </header>
+
+    {% if is_preview %}
+        <div class="ct-notice">
+            {{ contact_text.preview_notice }}
+        </div>
+    {% endif %}
+
+    <div class="ct-stats">
+
+        <article class="ct-card">
+            <span>{{ contact_text.total }}</span>
+            <strong>{{ stats.total }}</strong>
+        </article>
+
+        <article class="ct-card">
+            <span>{{ contact_text.subscribed }}</span>
+            <strong>{{ stats.subscribed }}</strong>
+        </article>
+
+        <article class="ct-card">
+            <span>{{ contact_text.lists }}</span>
+            <strong>{{ lists_count }}</strong>
+        </article>
+
+    </div>
+
+    <div class="ct-actions">
+
+        <a class="ct-button ct-secondary"
+           href="{{ url_for('contact_lists.index') }}">
+            {{ contact_text.manage_lists }}
+        </a>
+
+        <a class="ct-button ct-secondary"
+           href="{{ url_for('contacts.import_contacts') }}">
+            {{ contact_text.import_csv }}
+        </a>
+
+        {% if not is_preview %}
+            <a class="ct-button ct-secondary"
+               href="{{ url_for('contacts.export_contacts') }}">
+                {{ contact_text.export_csv }}
+            </a>
+        {% endif %}
+
+    </div>
+
+    <article class="ct-card">
+
+        <form method="get"
+              action="{{ url_for('contacts.index') }}"
+              class="ct-filters">
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   maxlength="120"
+                   aria-label="{{ contact_text.search }}"
+                   placeholder="{{ contact_text.search }}"
+                   class="ct-input">
+
+            <select name="status"
+                    class="ct-input"
+                    aria-label="{{ contact_text.status }}">
+
+                <option value="">
+                    {{ contact_text.all_statuses }}
+                </option>
+
+                {% for key, label in contact_text.statuses.items() %}
+
+                    <option value="{{ key }}"
+                        {% if status == key %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button class="ct-button ct-primary" type="submit">
+                {{ contact_text.filter }}
+            </button>
+
+        </form>
+
+        <div class="ct-table-wrapper">
+
+            <table class="ct-table">
+
+                <thead>
+                    <tr>
+                        <th>{{ contact_text.name }}</th>
+                        <th>{{ contact_text.email }}</th>
+                        <th>{{ contact_text.status }}</th>
+                        <th>{{ contact_text.actions }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for contact in contacts %}
+
+                        <tr>
+
+                            <td>
+                                <div class="ct-person">
+                                    <span class="ct-avatar">
+                                        {{ contact.full_name[:1]|upper }}
+                                    </span>
+                                    <strong>{{ contact.full_name }}</strong>
+                                </div>
+                            </td>
+
+                            <td>{{ contact.email }}</td>
+
+                            <td>
+                                <span class="ct-badge ct-{{ contact.consent_status }}">
+                                    {{ contact_text.statuses[contact.consent_status] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="ct-link"
+                                   href="{{ url_for('contacts.detail', contact_id=contact.id) }}">
+                                    {{ contact_text.view }}
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="4" class="ct-empty">
+                                {{ contact_text.empty }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <nav class="ct-pagination"
+             aria-label="{{ contact_text.pagination }}">
+
+            {% if page > 1 %}
+                <a class="ct-button ct-secondary"
+                   href="{{ url_for('contacts.index', page=page-1, search=search, status=status) }}">
+                    {{ contact_text.previous }}
+                </a>
+            {% endif %}
+
+            <span>{{ page }} / {{ pages }}</span>
+
+            {% if page < pages %}
+                <a class="ct-button ct-secondary"
+                   href="{{ url_for('contacts.index', page=page+1, search=search, status=status) }}">
+                    {{ contact_text.next }}
+                </a>
+            {% endif %}
+
+        </nav>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script defer
+            src="{{ url_for('static', filename='js/contacts.js') }}">
+    </script>
+{% endblock %}

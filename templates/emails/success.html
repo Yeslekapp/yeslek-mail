@@ -1,0 +1,111 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+
+    {{ email_text.result_title }}
+
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/emails.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="email-page">
+
+        <section class="email-card email-success">
+
+            <div class="email-success-icon">
+
+                <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                >
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="M12 7v5l3 2"/>
+
+                </svg>
+
+            </div>
+
+            <h1>{{ email_text.result_title }}</h1>
+
+            <p>{{ email_text.result_description }}</p>
+
+            <div class="email-result-details">
+
+                <div>
+
+                    <span>{{ email_text.reference }}</span>
+
+                    <strong>{{ message.id }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>{{ email_text.subject }}</span>
+
+                    <strong>{{ message.subject }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>{{ email_text.status }}</span>
+
+                    <strong>
+
+                        {{ email_text.statuses.get(
+                            message.status,
+                            message.status
+                        ) }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="email-actions">
+
+                <a
+                    class="email-button-secondary"
+                    href="{{ home_url }}"
+                >
+
+                    {{ email_text.back_dashboard }}
+
+                </a>
+
+                <a
+                    class="email-button"
+                    href="{{ url_for('emails.compose') }}"
+                >
+
+                    {{ email_text.new_email }}
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </section>
+
+{% endblock %}

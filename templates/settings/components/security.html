@@ -1,0 +1,79 @@
+<article class="settings-card">
+
+    <h2>{{ settings_text.sections.security }}</h2>
+
+    <div class="settings-security-row">
+
+        <div>
+
+            <strong>{{ settings_text.otp_title }}</strong>
+
+            <p>{{ settings_text.otp_description }}</p>
+
+        </div>
+
+        <span class="settings-verified">
+
+            {{ settings_text.enabled }}
+
+        </span>
+
+    </div>
+
+    <div class="settings-security-row">
+
+        <div>
+
+            <strong>{{ settings_text.sections.sessions }}</strong>
+
+            <p>{{ settings_text.sessions_description }}</p>
+
+        </div>
+
+        <a class="settings-button settings-secondary"
+           href="{{ url_for('settings.sessions') }}">
+
+            {{ settings_text.manage }}
+
+        </a>
+
+    </div>
+
+</article>
+
+<article class="settings-card">
+
+    <h2>{{ settings_text.security_history }}</h2>
+
+    {% for event in security_events %}
+
+        <div class="settings-security-row">
+
+            <strong>
+
+                {{ settings_text.events.get(
+                    event.action,
+                    settings_text.unknown_event
+                ) }}
+
+            </strong>
+
+            <time datetime="{{ event.created_at.isoformat() }}">
+
+                {{ event.created_at.strftime("%Y-%m-%d %H:%M") }} UTC
+
+            </time>
+
+        </div>
+
+    {% else %}
+
+        <p class="settings-empty">
+
+            {{ settings_text.no_events }}
+
+        </p>
+
+    {% endfor %}
+
+</article>

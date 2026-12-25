@@ -1,0 +1,78 @@
+<dialog
+    id="email-preview"
+    class="email-preview-dialog"
+    aria-labelledby="email-preview-title"
+>
+
+    <header class="email-preview-header">
+
+        <h2 id="email-preview-title">
+
+            {{ email_text.preview }}
+
+        </h2>
+
+        <button
+            id="close-preview"
+            type="button"
+            class="email-close"
+            aria-label="{{ email_text.close }}"
+        >
+
+            ×
+
+        </button>
+
+    </header>
+
+    <div class="email-preview-details">
+
+        <div>
+
+            <strong>{{ email_text.sender }}:</strong>
+
+            <span id="preview-sender"></span>
+
+        </div>
+
+        <div>
+
+            <strong>{{ email_text.recipients }}:</strong>
+
+            <span id="preview-recipients"></span>
+
+        </div>
+
+        <div>
+
+            <strong>{{ email_text.subject }}:</strong>
+
+            <span id="preview-subject"></span>
+
+        </div>
+
+    </div>
+
+    <iframe
+        id="preview-frame"
+        class="email-preview-frame"
+        title="{{ email_text.preview }}"
+        sandbox=""
+        referrerpolicy="no-referrer"
+    ></iframe>
+
+    <footer class="email-preview-footer">
+
+        <button
+            id="finish-preview"
+            type="button"
+            class="email-button-secondary"
+        >
+
+            {{ email_text.close }}
+
+        </button>
+
+    </footer>
+
+</dialog>

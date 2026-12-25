@@ -1,0 +1,105 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ statistics_text.title }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/statistics.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="statistics-page">
+
+    <header class="st-header">
+
+        <div>
+
+            <h1>{{ statistics_text.title }}</h1>
+
+            <p>{{ statistics_text.description }}</p>
+
+        </div>
+
+        {% if not is_preview %}
+
+            <a class="st-button st-secondary"
+               href="{{ url_for(
+                   'statistics.export',
+                   period=period.name,
+                   start=period.start,
+                   end=period.end
+               ) }}">
+
+                {{ statistics_text.export_csv }}
+
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="st-notice">
+
+            {{ statistics_text.preview_notice }}
+
+        </div>
+
+    {% endif %}
+
+    {% include "statistics/components/filters.html" %}
+
+    {% include "statistics/components/metrics.html" %}
+
+    <div class="st-charts">
+
+        {% include "statistics/components/activity_chart.html" %}
+
+        {% include "statistics/components/status_chart.html" %}
+
+    </div>
+
+    {% include "statistics/components/domains.html" %}
+
+    {% include "statistics/components/sources.html" %}
+
+    <div class="st-notice">
+
+        {{ statistics_text.delivery_notice }}
+
+    </div>
+
+    <script type="application/json"
+            id="statistics-data">
+
+        {{ {
+            "activity": statistics.activity,
+            "statuses": metrics.statuses,
+            "total": metrics.total,
+            "labels": statistics_text.chart_labels,
+            "status_labels": statistics_text.statuses,
+            "locale": dashboard_locale,
+            "interval": period.interval
+        } | tojson }}
+
+    </script>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script defer
+            src="{{ url_for('static', filename='js/statistics.js') }}">
+    </script>
+
+{% endblock %}

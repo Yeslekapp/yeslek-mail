@@ -1,0 +1,123 @@
+<article class="st-card st-activity-card">
+
+    <header class="st-card-header">
+
+        <div>
+
+            <h2>{{ statistics_text.activity_title }}</h2>
+
+            <p>{{ statistics_text.activity_description }}</p>
+
+        </div>
+
+    </header>
+
+    <div class="st-legend">
+
+        <span>
+
+            <i class="st-dot st-dot-blue"></i>
+
+            {{ statistics_text.metrics.sent }}
+
+        </span>
+
+        <span>
+
+            <i class="st-dot st-dot-green"></i>
+
+            {{ statistics_text.metrics.delivered }}
+
+        </span>
+
+        <span>
+
+            <i class="st-dot st-dot-red"></i>
+
+            {{ statistics_text.metrics.failed }}
+
+        </span>
+
+    </div>
+
+    <div class="st-chart-container">
+
+        <canvas id="statistics-activity-chart"
+                role="img"
+                aria-label="{{ statistics_text.activity_title }}">
+
+            {{ statistics_text.activity_description }}
+
+        </canvas>
+
+    </div>
+
+    <div id="statistics-chart-tooltip"
+         class="st-chart-tooltip"
+         aria-live="polite">
+
+        {{ statistics_text.chart_hint }}
+
+    </div>
+
+    <details class="st-data-details">
+
+        <summary>
+
+            {{ statistics_text.view_data }}
+
+        </summary>
+
+        <div class="st-table-wrapper">
+
+            <table class="st-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>{{ statistics_text.date }}</th>
+
+                        <th>{{ statistics_text.metrics.sent }}</th>
+
+                        <th>{{ statistics_text.metrics.delivered }}</th>
+
+                        <th>{{ statistics_text.metrics.failed }}</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in statistics.activity %}
+
+                        <tr>
+
+                            <td>{{ item.date }}</td>
+
+                            <td data-number="{{ item.sent }}">
+                                {{ item.sent }}
+                            </td>
+
+                            <td data-number="{{ item.delivered }}">
+                                {{ item.delivered }}
+                            </td>
+
+                            <td data-number="{{ item.failed }}">
+                                {{ item.failed }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </details>
+
+</article>

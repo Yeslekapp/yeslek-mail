@@ -1,0 +1,60 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ template_text.create }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/email_templates.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<section class="email-templates-page">
+
+    <a
+        href="{{ url_for('templates.index') }}"
+        class="et-link"
+    >
+        &larr; {{ template_text.back }}
+    </a>
+
+    <header class="et-header">
+
+        <div>
+
+            <h1>{{ template_text.create }}</h1>
+
+            <p>{{ template_text.create_description }}</p>
+
+        </div>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="et-notice">
+            {{ template_text.preview_notice }}
+        </div>
+
+    {% endif %}
+
+    {% include "email_templates/form.html" %}
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/email_templates.js') }}"
+        defer
+    ></script>
+{% endblock %}

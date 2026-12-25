@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="{{ dashboard_locale }}">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2459df">
+
+    <title>
+
+        {% block title %}{% endblock %}
+        | {{ dashboard_text.brand }}
+
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+
+    {% block styles %}{% endblock %}
+
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        {% include "components/navbar.html" %}
+
+        {% include "components/sidebar.html" %}
+
+        <main class="dashboard-main">
+
+            <!-- Flash messages -->
+
+            {% set alerts = namespace(items=[]) %}
+
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+
+                {% if message and message | trim %}
+
+                    {% set alerts.items = alerts.items + [(category, message)] %}
+
+                {% endif %}
+
+            {% endfor %}
+
+            {% if alerts.items %}
+
+                <div
+                    class="dashboard-alerts"
+                    aria-live="polite"
+                >
+
+                    {% for category, message in alerts.items %}
+
+                        {% set alert_type = category if category in [
+                            "success",
+                            "error",
+                            "warning",
+                            "info"
+                        ] else "info" %}
+
+                        <div
+                            class="dashboard-alert dashboard-alert-{{ alert_type }}"
+                            role="{{ 'alert' if alert_type == 'error' else 'status' }}"
+                        >
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- Page content -->
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+    <script
+        src="{{ url_for('static', filename='js/dashboard.js') }}"
+        defer
+    ></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

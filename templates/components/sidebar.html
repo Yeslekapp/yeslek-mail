@@ -1,0 +1,95 @@
+{% from "components/icons.html" import icon %}
+
+{% set current_menu = active_menu | default("dashboard") %}
+
+<aside class="sidebar" id="dashboard-sidebar">
+
+    <nav
+        class="sidebar-nav"
+        aria-label="{{ dashboard_text.navigation }}"
+    >
+
+        <!-- Dashboard -->
+
+        <a
+            href="{{ home_url }}"
+            class="nav-item{% if current_menu == 'dashboard' %} active{% endif %}"
+            {% if current_menu == "dashboard" %}
+                aria-current="page"
+            {% endif %}
+        >
+
+            {{ icon("dashboard") }}
+
+            <span>
+
+                {{ dashboard_text.menu.dashboard }}
+
+            </span>
+
+        </a>
+
+        <!-- Navigation items -->
+
+        {% set menu_items = [
+            ("send_email", "send", "emails.compose"),
+            ("history", "mail", "history.index"),
+            ("templates", "file", "templates.index"),
+            ("contacts", "users", "contacts.index"),
+            ("domains", "globe", "domains.index"),
+            ("api_keys", "key", "api_keys.index"),
+            ("statistics", "chart", "statistics.index"),
+            ("settings", "settings", "settings.index")
+        ] %}
+
+        {% for key, symbol, endpoint in menu_items %}
+
+            {% if endpoint %}
+
+                <!-- Active navigation link -->
+
+                <a
+                    href="{{ url_for(endpoint) }}"
+                    class="nav-item{% if current_menu == key %} active{% endif %}"
+                    {% if current_menu == key %}
+                        aria-current="page"
+                    {% endif %}
+                >
+
+                    {{ icon(symbol) }}
+
+                    <span>
+
+                        {{ dashboard_text.menu[key] }}
+
+                    </span>
+
+                </a>
+
+            {% else %}
+
+                <!-- Future navigation link -->
+
+                <span
+                    class="nav-item nav-item-disabled"
+                    aria-disabled="true"
+                    title="{{ dashboard_text.coming_soon }}"
+                >
+
+                    {{ icon(symbol) }}
+
+                    <span>
+
+                        {{ dashboard_text.menu[key] }}
+
+                    </span>
+
+                </span>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </nav>
+
+</aside>

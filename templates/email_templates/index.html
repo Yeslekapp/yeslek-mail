@@ -1,0 +1,258 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ template_text.title }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/email_templates.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<section class="email-templates-page">
+
+    <header class="et-header">
+
+        <div>
+
+            <h1>{{ template_text.title }}</h1>
+
+            <p>{{ template_text.description }}</p>
+
+        </div>
+
+        <a
+            href="{{ url_for('templates.create') }}"
+            class="et-button et-primary"
+        >
+            + {{ template_text.create }}
+        </a>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="et-notice">
+            {{ template_text.preview_notice }}
+        </div>
+
+    {% endif %}
+
+    <div class="et-card">
+
+        <form
+            method="get"
+            action="{{ url_for('templates.index') }}"
+            class="et-search-form"
+        >
+
+            <input
+                type="search"
+                name="search"
+                value="{{ search }}"
+                maxlength="120"
+                placeholder="{{ template_text.search_placeholder }}"
+                aria-label="{{ template_text.search }}"
+                class="et-input"
+            >
+
+            <button
+                type="submit"
+                class="et-button et-primary"
+            >
+                {{ template_text.search }}
+            </button>
+
+            <a
+                href="{{ url_for('templates.index') }}"
+                class="et-button et-secondary"
+            >
+                {{ template_text.reset }}
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="et-results">
+
+        {{ template_text.results.format(total=total) }}
+
+    </div>
+
+    {% if templates %}
+
+        <div class="et-grid">
+
+            {% for item in templates %}
+
+                <article class="et-card et-template-card">
+
+                    <div class="et-card-top">
+
+                        <div class="et-icon">
+
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="3"
+                                    y="5"
+                                    width="18"
+                                    height="14"
+                                    rx="2"
+                                />
+
+                                <path d="m3 7 9 6 9-6"/>
+                            </svg>
+
+                        </div>
+
+                        <span class="et-badge {{ 'et-active' if item.is_active else 'et-inactive' }}">
+
+                            {{ template_text.active if item.is_active else template_text.inactive }}
+
+                        </span>
+
+                    </div>
+
+                    <h2>{{ item.name }}</h2>
+
+                    <p class="et-description">
+
+                        {{ item.description or item.subject }}
+
+                    </p>
+
+                    <div class="et-metadata">
+
+                        <span>
+                            {{ template_text.formats[item.body_format] }}
+                        </span>
+
+                        <span>
+
+                            {{ template_text.variable_count.format(
+                                count=item.variables|length
+                            ) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="et-card-actions">
+
+                        <a
+                            href="{{ url_for('templates.detail', template_id=item.id) }}"
+                            class="et-link"
+                        >
+                            {{ template_text.view }}
+                        </a>
+
+                        <a
+                            href="{{ url_for('templates.edit', template_id=item.id) }}"
+                            class="et-button et-secondary"
+                        >
+                            {{ template_text.edit }}
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{{ url_for('templates.duplicate', template_id=item.id) }}"
+                            data-single-submit
+                        >
+
+                            {{ action_form.hidden_tag() }}
+
+                            <button
+                                type="submit"
+                                class="et-button et-secondary"
+                                {% if is_preview %}disabled{% endif %}
+                            >
+                                {{ template_text.duplicate }}
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <nav
+            class="et-pagination"
+            aria-label="{{ template_text.pagination }}"
+        >
+
+            {% if page > 1 %}
+
+                <a
+                    class="et-button et-secondary"
+                    href="{{ url_for('templates.index', page=page-1, search=search) }}"
+                >
+                    {{ template_text.previous }}
+                </a>
+
+            {% endif %}
+
+            <span>{{ page }} / {{ pages }}</span>
+
+            {% if page < pages %}
+
+                <a
+                    class="et-button et-secondary"
+                    href="{{ url_for('templates.index', page=page+1, search=search) }}"
+                >
+                    {{ template_text.next }}
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% else %}
+
+        <div class="et-card et-empty">
+
+            <h2>{{ template_text.empty_title }}</h2>
+
+            <p>{{ template_text.empty_description }}</p>
+
+            <a
+                href="{{ url_for('templates.create') }}"
+                class="et-button et-primary"
+            >
+                {{ template_text.create }}
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/email_templates.js') }}"
+        defer
+    ></script>
+{% endblock %}

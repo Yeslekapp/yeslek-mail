@@ -1,0 +1,55 @@
+<article class="settings-card">
+
+    <h2>{{ settings_text.sections.preferences }}</h2>
+
+    <form method="post"
+          action="{{ url_for('settings.preferences') }}"
+          class="settings-form">
+
+        {{ preferences_form.hidden_tag() }}
+
+        <div class="settings-field">
+
+            <label for="locale">
+
+                {{ settings_text.language }}
+
+            </label>
+
+            {{ preferences_form.locale(
+                class="settings-input"
+            ) }}
+
+        </div>
+
+        <div class="settings-field">
+
+            <label for="timezone">
+
+                {{ settings_text.timezone }}
+
+            </label>
+
+            {{ preferences_form.timezone(
+                class="settings-input"
+            ) }}
+
+            <small>{{ settings_text.timezone_hint }}</small>
+
+        </div>
+
+        <div class="settings-actions">
+
+            <button type="submit"
+                    class="settings-button settings-primary"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.save }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</article>

@@ -1,0 +1,275 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ domain.name }}
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/domains.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="domains-page">
+
+        <!-- Navigation -->
+
+        <a
+            href="{{ url_for('domains.index') }}"
+            class="domains-back"
+        >
+            <span aria-hidden="true">←</span>
+
+            {{ domain_text.back }}
+        </a>
+
+        <!-- Domain header -->
+
+        <header class="domains-header">
+
+            <div>
+
+                <h1>{{ domain.name }}</h1>
+
+                <p>{{ domain_text.detail_description }}</p>
+
+            </div>
+
+            <span class="domains-badge {{ 'is-verified' if domain.is_verified else 'is-pending' }}">
+
+                {{ domain_text.verified if domain.is_verified else domain_text.pending }}
+
+            </span>
+
+        </header>
+
+        {% if preview_mode %}
+
+            <div class="domains-notice">
+
+                {{ domain_text.preview_notice }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- DNS instructions -->
+
+        <div class="domains-notice">
+
+            {{ domain_text.dns_information }}
+
+        </div>
+
+        <!-- DNS records -->
+
+        {% set records = [
+
+            (
+                domain_text.ownership,
+                domain.verification_name,
+                domain.verification_value,
+                domain.is_verified
+            ),
+
+            (
+                "SPF",
+                domain.name,
+                ("v=spf1 include:" ~ spf_include ~ " ~all") if spf_include else none,
+                domain.spf_verified
+            ),
+
+            (
+                "DKIM",
+                domain.dkim_name,
+                ("v=DKIM1; k=rsa; p=" ~ domain.dkim_public_key) if domain.dkim_public_key else none,
+                domain.dkim_verified
+            ),
+
+            (
+                "DMARC",
+                domain.dmarc_name,
+                "v=DMARC1; p=none",
+                domain.dmarc_verified
+            )
+
+        ] %}
+
+        {% for title, name, value, verified in records %}
+
+            <article class="domains-card domains-dns-card">
+
+                <header class="domains-dns-header">
+
+                    <h2>{{ title }}</h2>
+
+                    <span class="domains-badge {{ 'is-verified' if verified else 'is-pending' }}">
+
+                        {{ domain_text.configured if verified else domain_text.pending }}
+
+                    </span>
+
+                </header>
+
+                <div class="domains-record">
+
+                    <span>{{ domain_text.record_type }}</span>
+
+                    <strong>TXT</strong>
+
+                </div>
+
+                <div class="domains-record">
+
+                    <span>{{ domain_text.record_name }}</span>
+
+                    <div class="domains-copy-row">
+
+                        <code id="dns-name-{{ loop.index }}">
+
+                            {{ name }}
+
+                        </code>
+
+                        <button
+                            type="button"
+                            class="domains-copy"
+                            data-copy-target="dns-name-{{ loop.index }}"
+                            data-copied="{{ domain_text.copied }}"
+                            data-copy-error="{{ domain_text.copy_error }}"
+                        >
+                            {{ domain_text.copy }}
+                        </button>
+
+                    </div>
+
+                </div>
+
+                {% if value %}
+
+                    <div class="domains-record">
+
+                        <span>{{ domain_text.record_value }}</span>
+
+                        <div class="domains-copy-row">
+
+                            <code id="dns-value-{{ loop.index }}">
+
+                                {{ value }}
+
+                            </code>
+
+                            <button
+                                type="button"
+                                class="domains-copy"
+                                data-copy-target="dns-value-{{ loop.index }}"
+                                data-copied="{{ domain_text.copied }}"
+                                data-copy-error="{{ domain_text.copy_error }}"
+                            >
+                                {{ domain_text.copy }}
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="domains-notice">
+
+                        {{ domain_text.infrastructure_pending }}
+
+                    </p>
+
+                {% endif %}
+
+                {% if title == "SPF" %}
+
+                    <small>{{ domain_text.spf_hint }}</small>
+
+                {% endif %}
+
+                {% if title == "DMARC" %}
+
+                    <small>{{ domain_text.dmarc_hint }}</small>
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+        <!-- Verify DNS -->
+
+        <section class="domains-card">
+
+            <form
+                method="POST"
+                action="{{ url_for('domains.verify', domain_id=domain.id) }}"
+                data-submit-once
+            >
+
+                {{ verify_form.hidden_tag() }}
+
+                <button
+                    type="submit"
+                    class="domains-button"
+                    {% if preview_mode %}disabled{% endif %}
+                >
+                    {{ domain_text.verify_dns }}
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Delete domain -->
+
+        <section class="domains-card domains-danger-zone">
+
+            <h2>{{ domain_text.danger_zone }}</h2>
+
+            <p>{{ domain_text.delete_description }}</p>
+
+            <form
+                method="POST"
+                action="{{ url_for('domains.delete', domain_id=domain.id) }}"
+                data-confirm="{{ domain_text.delete_confirm }}"
+                data-submit-once
+            >
+
+                {{ delete_form.hidden_tag() }}
+
+                <button
+                    type="submit"
+                    class="domains-button-danger"
+                    {% if preview_mode %}disabled{% endif %}
+                >
+                    {{ domain_text.delete_domain }}
+                </button>
+
+            </form>
+
+        </section>
+
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/domains.js') }}"
+        defer
+    ></script>
+
+{% endblock %}

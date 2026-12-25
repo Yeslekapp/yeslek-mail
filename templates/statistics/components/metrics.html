@@ -1,0 +1,111 @@
+<div class="st-metrics">
+
+    {% set cards = [
+        ("total", "neutral"),
+        ("sent", "blue"),
+        ("delivered", "green"),
+        ("delivery_rate", "green"),
+        ("failed", "red"),
+        ("bounced", "red"),
+        ("pending", "orange"),
+        ("uncertain", "neutral")
+    ] %}
+
+    {% for key, color in cards %}
+
+        <article class="st-card st-metric">
+
+            <span class="st-metric-icon st-{{ color }}"
+                  aria-hidden="true">
+
+                {% if key == "total" %}
+
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="5"
+                              width="18" height="14" rx="2"/>
+                        <path d="m3 7 9 6 9-6"/>
+                    </svg>
+
+                {% elif key == "sent" %}
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="m22 2-7 20-4-9-9-4Z"/>
+                        <path d="M22 2 11 13"/>
+                    </svg>
+
+                {% elif key == "delivered" %}
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="m8 12 3 3 5-6"/>
+                    </svg>
+
+                {% elif key == "delivery_rate" %}
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="m3 17 6-6 4 4 8-8"/>
+                        <path d="M15 7h6v6"/>
+                    </svg>
+
+                {% elif key in ("failed", "bounced") %}
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="m9 9 6 6M15 9l-6 6"/>
+                    </svg>
+
+                {% elif key == "pending" %}
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+
+                {% else %}
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 8v5M12 16h.01"/>
+                    </svg>
+
+                {% endif %}
+
+            </span>
+
+            <span class="st-metric-label">
+
+                {{ statistics_text.metrics[key] }}
+
+            </span>
+
+            <strong class="st-metric-value">
+
+                {% if key == "delivery_rate" %}
+
+                    {% if metrics[key] is none %}
+
+                        —
+
+                    {% else %}
+
+                        {{ "%.2f"|format(metrics[key]) }} %
+
+                    {% endif %}
+
+                {% else %}
+
+                    <span data-number="{{ metrics[key] }}">
+
+                        {{ metrics[key] }}
+
+                    </span>
+
+                {% endif %}
+
+            </strong>
+
+        </article>
+
+    {% endfor %}
+
+</div>

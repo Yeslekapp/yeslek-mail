@@ -1,0 +1,233 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+
+    {{ dashboard_text.title }}
+
+{% endblock %}
+
+{% block content %}
+
+    <!-- Page header -->
+
+    <section class="page-header">
+
+        <h1 class="page-title">
+
+            {{ dashboard_text.title }}
+
+        </h1>
+
+        <p class="page-description">
+
+            {{ dashboard_text.description }}
+
+        </p>
+
+    </section>
+
+    {% if snapshot.stats is none %}
+
+        <div class="info-message" role="status">
+
+            {{ dashboard_text.data_unavailable }}
+
+        </div>
+
+    {% endif %}
+
+    <!-- Statistics -->
+
+    <section
+        class="stats-grid"
+        aria-label="{{ dashboard_text.menu.statistics }}"
+    >
+
+        {% for metric in metrics %}
+
+            {% include "components/stat_card.html" %}
+
+        {% endfor %}
+
+    </section>
+
+    <!-- Activity chart -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2 class="panel-title">
+
+                {{ dashboard_text.activity_title }}
+
+            </h2>
+
+            <p class="panel-description">
+
+                {{ dashboard_text.activity_description }}
+
+            </p>
+
+        </div>
+
+        {% if snapshot.activity %}
+
+            {% set items = snapshot.activity[-7:] %}
+
+            {% set slot = 340 / (items | length) %}
+
+            {% set bar_width = [slot * 0.56, 32] | min %}
+
+            <div class="chart-container">
+
+                <svg
+                    viewBox="0 0 360 150"
+                    class="activity-chart"
+                    role="img"
+                    aria-label="{{ dashboard_text.activity_title }}"
+                >
+
+                    <desc>
+
+                        {% for item in items %}
+
+                            {{ item.label }}: {{ item.sent }}.
+
+                        {% endfor %}
+
+                    </desc>
+
+                    <!-- Grid lines -->
+
+                    {% for y in [20, 45, 70, 95] %}
+
+                        <line
+                            x1="10"
+                            x2="350"
+                            y1="{{ y }}"
+                            y2="{{ y }}"
+                            stroke="#e2e8f0"
+                            stroke-dasharray="3 4"
+                        />
+
+                    {% endfor %}
+
+                    <!-- Activity bars -->
+
+                    {% for item in items %}
+
+                        {% set height = (item.sent / activity_max) * 112 %}
+
+                        {% set center = 10 + slot * loop.index0 + slot / 2 %}
+
+                        {% set x = center - bar_width / 2 %}
+
+                        <rect
+                            x="{{ x }}"
+                            y="{{ 126 - height }}"
+                            width="{{ bar_width }}"
+                            height="{{ height }}"
+                            rx="4"
+                            fill="#2459df"
+                            opacity="{{ 0.65 + loop.index0 * 0.05 }}"
+                        >
+
+                            <title>
+
+                                {{ item.label }}: {{ item.sent }}
+
+                            </title>
+
+                        </rect>
+
+                        <text
+                            x="{{ center }}"
+                            y="143"
+                            text-anchor="middle"
+                            font-size="10"
+                            fill="#64748b"
+                        >
+
+                            {{ item.label }}
+
+                        </text>
+
+                    {% endfor %}
+
+                </svg>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                {{ dashboard_text.empty_activity }}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Recent emails -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2 class="panel-title">
+
+                {{ dashboard_text.recent_emails }}
+
+            </h2>
+
+        </div>
+
+        {% if snapshot.recent_emails %}
+
+            <div class="recent-email-list">
+
+                {% for email in snapshot.recent_emails %}
+
+                    {% set status = email.status if email.status in [
+                        "delivered",
+                        "sent",
+                        "pending",
+                        "failed"
+                    ] else "unknown" %}
+
+                    <div class="recent-email-row">
+
+                        <span class="email-recipient">
+
+                            {{ email.recipient }}
+
+                        </span>
+
+                        <span class="status-badge status-{{ status }}">
+
+                            {{ dashboard_text.statuses[status] }}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                {{ dashboard_text.empty_emails }}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+
+    {{ api_text.created_title }}
+
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/api_keys.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section
+        class="api-keys-page"
+        data-secret-page
+        data-return-url="{{ url_for('api_keys.index') }}"
+    >
+
+        <section class="api-card api-form-card">
+
+            <!-- Success header -->
+
+            <div class="api-created-header">
+
+                <div
+                    class="api-success-icon"
+                    aria-hidden="true"
+                >
+
+                    <svg
+                        width="32"
+                        height="32"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+
+                        <path d="M5 12l4 4L19 6"/>
+
+                    </svg>
+
+                </div>
+
+                <h1>{{ api_text.created_title }}</h1>
+
+                <p>{{ api_text.created_description }}</p>
+
+            </div>
+
+            <!-- Key information -->
+
+            <div class="api-form-group">
+
+                <label>{{ api_text.name }}</label>
+
+                <strong>{{ api_key.name }}</strong>
+
+            </div>
+
+            <!-- Secret key -->
+
+            <div class="api-form-group">
+
+                <label for="api-secret">
+
+                    {{ api_text.your_key }}
+
+                </label>
+
+                <div class="api-copy-row">
+
+                    <input
+                        id="api-secret"
+                        class="api-input api-secret"
+                        type="text"
+                        value="{{ secret }}"
+                        autocomplete="off"
+                        spellcheck="false"
+                        readonly
+                    >
+
+                    <button
+                        type="button"
+                        class="api-button"
+                        data-copy-target="api-secret"
+                        data-copied="{{ api_text.copied }}"
+                        data-copy-error="{{ api_text.copy_error }}"
+                    >
+
+                        {{ api_text.copy }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Security warning -->
+
+            <div class="api-warning">
+
+                {{ api_text.secret_warning }}
+
+            </div>
+
+            <!-- Finish -->
+
+            <div class="api-actions">
+
+                <a
+                    class="api-button"
+                    href="{{ url_for('api_keys.index') }}"
+                    data-finish
+                >
+
+                    {{ api_text.finish }}
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/api_keys.js') }}"
+        defer
+    ></script>
+
+{% endblock %}

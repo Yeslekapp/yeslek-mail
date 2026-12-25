@@ -1,0 +1,585 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ history_text.title }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/history.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<section class="history-page">
+
+    <!-- Page header -->
+
+    <header class="history-header">
+
+        <div>
+
+            <h1>
+                {{ history_text.title }}
+            </h1>
+
+            <p>
+                {{ history_text.description }}
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('emails.compose') }}"
+            class="history-button history-button-primary"
+        >
+            {{ history_text.new_email }}
+        </a>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="history-notice">
+
+            {{ history_text.preview_notice }}
+
+        </div>
+
+    {% endif %}
+
+    <!-- Statistics -->
+
+    <div class="history-stats">
+
+        <article class="history-stat">
+
+            <span>
+                {{ history_text.total }}
+            </span>
+
+            <strong>
+                {{ statistics.total }}
+            </strong>
+
+        </article>
+
+        <article class="history-stat">
+
+            <span>
+                {{ history_text.sent }}
+            </span>
+
+            <strong class="history-stat-success">
+                {{ statistics.sent }}
+            </strong>
+
+        </article>
+
+        <article class="history-stat">
+
+            <span>
+                {{ history_text.pending }}
+            </span>
+
+            <strong class="history-stat-warning">
+                {{ statistics.pending }}
+            </strong>
+
+        </article>
+
+        <article class="history-stat">
+
+            <span>
+                {{ history_text.failed }}
+            </span>
+
+            <strong class="history-stat-danger">
+                {{ statistics.failed }}
+            </strong>
+
+        </article>
+
+    </div>
+
+    <!-- Search and filters -->
+
+    <div class="history-card">
+
+        <form
+            method="get"
+            action="{{ url_for('history.index') }}"
+            class="history-filter-form"
+            id="history-filter-form"
+        >
+
+            <div class="history-search-row">
+
+                <div class="history-field history-search">
+
+                    <label for="search">
+                        {{ history_text.search }}
+                    </label>
+
+                    {{ form.search(
+                        class_="history-input",
+                        placeholder=history_text.search_placeholder,
+                        autocomplete="off",
+                        maxlength=254
+                    ) }}
+
+                </div>
+
+                <div class="history-field">
+
+                    <label for="status">
+                        {{ history_text.status }}
+                    </label>
+
+                    <select
+                        name="status"
+                        id="status"
+                        class="history-input"
+                    >
+
+                        {% for value, label in form.status.choices %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if filters.status == value %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {% if value %}
+
+                                    {{ email_text.statuses.get(value, value) }}
+
+                                {% else %}
+
+                                    {{ history_text.all_statuses }}
+
+                                {% endif %}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="history-field">
+
+                    <label for="source">
+                        {{ history_text.source }}
+                    </label>
+
+                    <select
+                        name="source"
+                        id="source"
+                        class="history-input"
+                    >
+
+                        <option value="">
+                            {{ history_text.all_sources }}
+                        </option>
+
+                        {% for value in ["web", "api"] %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if filters.source == value %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ history_text.sources[value] }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="history-filter-row">
+
+                <div class="history-field">
+
+                    <label for="date_from">
+                        {{ history_text.date_from }}
+                    </label>
+
+                    {{ form.date_from(
+                        class_="history-input"
+                    ) }}
+
+                </div>
+
+                <div class="history-field">
+
+                    <label for="date_to">
+                        {{ history_text.date_to }}
+                    </label>
+
+                    {{ form.date_to(
+                        class_="history-input"
+                    ) }}
+
+                </div>
+
+                <div class="history-field">
+
+                    <label for="per_page">
+                        {{ history_text.per_page }}
+                    </label>
+
+                    {{ form.per_page(
+                        class_="history-input"
+                    ) }}
+
+                </div>
+
+                <div class="history-filter-actions">
+
+                    <button
+                        type="submit"
+                        class="history-button history-button-primary"
+                    >
+                        {{ history_text.filter }}
+                    </button>
+
+                    <a
+                        href="{{ url_for('history.index') }}"
+                        class="history-button history-button-secondary"
+                    >
+                        {{ history_text.reset }}
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- History table -->
+
+    <div class="history-card history-table-card">
+
+        <div class="history-card-header">
+
+            <h2>
+                {{ history_text.messages }}
+            </h2>
+
+            <span class="history-result-count">
+
+                {{ history_text.results.format(
+                    total=history_page.total
+                ) }}
+
+            </span>
+
+        </div>
+
+        {% if history_page.messages %}
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                {{ history_text.subject }}
+                            </th>
+
+                            <th>
+                                {{ history_text.recipient }}
+                            </th>
+
+                            <th>
+                                {{ history_text.status }}
+                            </th>
+
+                            <th>
+                                {{ history_text.source }}
+                            </th>
+
+                            <th>
+                                {{ history_text.date }}
+                            </th>
+
+                            <th>
+                                {{ history_text.actions }}
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for message in history_page.messages %}
+
+                            <tr>
+
+                                <td>
+
+                                    <a
+                                        class="history-subject"
+                                        href="{{ url_for(
+                                            'history.detail',
+                                            message_id=message.id
+                                        ) }}"
+                                    >
+
+                                        {% if message.content_deleted_at %}
+
+                                            {{ history_text.content_deleted }}
+
+                                        {% else %}
+
+                                            {{ message.subject }}
+
+                                        {% endif %}
+
+                                    </a>
+
+                                    <span class="history-secondary-text">
+
+                                        {{ message.sender_email }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if message.recipients %}
+
+                                        <span class="history-recipient">
+
+                                            {{ message.recipients[0] }}
+
+                                        </span>
+
+                                        {% if message.recipients|length > 1 %}
+
+                                            <span class="history-secondary-text">
+
+                                                {{ history_text.more_recipients.format(
+                                                    count=message.recipients|length - 1
+                                                ) }}
+
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        {{ history_text.not_available }}
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="history-badge history-status-{{ message.status }}">
+
+                                        {{ email_text.statuses.get(
+                                            message.status,
+                                            history_text.unknown
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="history-source">
+
+                                        {{ history_text.sources.get(
+                                            message.source,
+                                            history_text.unknown
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+                                <td class="history-date">
+
+                                    <time datetime="{{ message.created_at.isoformat() }}">
+
+                                        {{ message.created_at.strftime(
+                                            "%d/%m/%Y %H:%M"
+                                            if locale == "fr"
+                                            else "%Y-%m-%d %H:%M"
+                                        ) }}
+
+                                    </time>
+
+                                    <span class="history-secondary-text">
+                                        UTC
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a
+                                        class="history-detail-link"
+                                        href="{{ url_for(
+                                            'history.detail',
+                                            message_id=message.id
+                                        ) }}"
+                                    >
+                                        {{ history_text.view }}
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+
+            <footer class="history-pagination">
+
+                <span>
+
+                    {{ history_text.pagination_summary.format(
+                        first=history_page.first_item,
+                        last=history_page.last_item,
+                        total=history_page.total
+                    ) }}
+
+                </span>
+
+                <nav
+                    class="history-pagination-links"
+                    aria-label="{{ history_text.pagination }}"
+                >
+
+                    {% if history_page.has_previous %}
+
+                        <a
+                            class="history-button history-button-secondary"
+                            href="{{ url_for(
+                                'history.index',
+                                page=history_page.previous_page,
+                                **query_params
+                            ) }}"
+                        >
+                            {{ history_text.previous }}
+                        </a>
+
+                    {% endif %}
+
+                    <span class="history-page-number">
+
+                        {{ history_page.page }}
+                        /
+                        {{ history_page.pages }}
+
+                    </span>
+
+                    {% if history_page.has_next %}
+
+                        <a
+                            class="history-button history-button-secondary"
+                            href="{{ url_for(
+                                'history.index',
+                                page=history_page.next_page,
+                                **query_params
+                            ) }}"
+                        >
+                            {{ history_text.next }}
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+            </footer>
+
+        {% else %}
+
+            <div class="history-empty">
+
+                <div class="history-empty-icon">
+
+                    <svg
+                        width="32"
+                        height="32"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="3"
+                            y="5"
+                            width="18"
+                            height="14"
+                            rx="2"
+                        />
+                        <path d="m3 7 9 6 9-6"/>
+                    </svg>
+
+                </div>
+
+                <h3>
+                    {{ history_text.empty_title }}
+                </h3>
+
+                <p>
+                    {{ history_text.empty_description }}
+                </p>
+
+                <a
+                    class="history-button history-button-primary"
+                    href="{{ url_for('emails.compose') }}"
+                >
+                    {{ history_text.new_email }}
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/history.js') }}"
+        defer
+    ></script>
+{% endblock %}

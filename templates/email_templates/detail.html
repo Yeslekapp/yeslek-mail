@@ -1,0 +1,267 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ template.name }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/email_templates.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<section class="email-templates-page">
+
+    <a
+        href="{{ url_for('templates.index') }}"
+        class="et-link"
+    >
+        &larr; {{ template_text.back }}
+    </a>
+
+    <header class="et-header">
+
+        <div>
+
+            <h1>{{ template.name }}</h1>
+
+            <p>{{ template.description or template.subject }}</p>
+
+        </div>
+
+        <a
+            href="{{ url_for('templates.edit', template_id=template.id) }}"
+            class="et-button et-primary"
+        >
+            {{ template_text.edit }}
+        </a>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="et-notice">
+            {{ template_text.preview_notice }}
+        </div>
+
+    {% endif %}
+
+    <article class="et-card">
+
+        <h2>{{ template_text.information }}</h2>
+
+        <dl class="et-details">
+
+            <div>
+
+                <dt>{{ template_text.reference }}</dt>
+
+                <dd>
+
+                    <code id="et-template-id">
+
+                        {{ template.id }}
+
+                    </code>
+
+                    <button
+                        type="button"
+                        class="et-button et-secondary"
+                        data-copy-target="et-template-id"
+                        data-copy-success="{{ template_text.copied }}"
+                        data-copy-error="{{ template_text.copy_error }}"
+                    >
+                        {{ template_text.copy }}
+                    </button>
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ template_text.subject }}</dt>
+
+                <dd>{{ template.subject }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ template_text.format }}</dt>
+
+                <dd>
+
+                    {{ template_text.formats[template.body_format] }}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ template_text.status }}</dt>
+
+                <dd>
+
+                    <span class="et-badge {{ 'et-active' if template.is_active else 'et-inactive' }}">
+
+                        {{ template_text.active if template.is_active else template_text.inactive }}
+
+                    </span>
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+    </article>
+
+    <article class="et-card">
+
+        <h2>{{ template_text.variables }}</h2>
+
+        <div class="et-variable-list">
+
+            {% for variable in template.variables %}
+
+                <code class="et-variable">
+
+                    {{ variable }}
+
+                </code>
+
+            {% else %}
+
+                <p class="et-muted">
+
+                    {{ template_text.no_variables }}
+
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+    <article class="et-card">
+
+        <h2>{{ template_text.content }}</h2>
+
+        <pre class="et-source">{{ template.body }}</pre>
+
+    </article>
+
+    <article class="et-card">
+
+        <h2>{{ template_text.preview }}</h2>
+
+        <p class="et-muted">
+
+            {{ template_text.preview_description }}
+
+        </p>
+
+        <form
+            method="post"
+            action="{{ url_for('templates.preview', template_id=template.id) }}"
+            class="et-form"
+        >
+
+            {{ preview_form.hidden_tag() }}
+
+            <div class="et-field">
+
+                <label for="variables">
+
+                    {{ template_text.variable_values }}
+
+                </label>
+
+                {{ preview_form.variables(
+                    class_="et-input et-json",
+                    rows=6
+                ) }}
+
+            </div>
+
+            <button
+                type="submit"
+                class="et-button et-primary"
+                {% if is_preview %}disabled{% endif %}
+            >
+                {{ template_text.preview }}
+            </button>
+
+        </form>
+
+        {% include "email_templates/preview.html" %}
+
+    </article>
+
+    <article class="et-card">
+
+        <h2>{{ template_text.actions }}</h2>
+
+        <div class="et-form-actions">
+
+            <form
+                method="post"
+                action="{{ url_for('templates.duplicate', template_id=template.id) }}"
+                data-single-submit
+            >
+
+                {{ action_form.hidden_tag() }}
+
+                <button
+                    type="submit"
+                    class="et-button et-secondary"
+                    {% if is_preview %}disabled{% endif %}
+                >
+                    {{ template_text.duplicate }}
+                </button>
+
+            </form>
+
+            <form
+                method="post"
+                action="{{ url_for('templates.delete', template_id=template.id) }}"
+                data-confirm="{{ template_text.delete_confirm }}"
+                data-single-submit
+            >
+
+                {{ action_form.hidden_tag() }}
+
+                <button
+                    type="submit"
+                    class="et-button et-danger"
+                    {% if is_preview %}disabled{% endif %}
+                >
+                    {{ template_text.delete }}
+                </button>
+
+            </form>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/email_templates.js') }}"
+        defer
+    ></script>
+{% endblock %}

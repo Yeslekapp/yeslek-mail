@@ -1,0 +1,65 @@
+<article class="settings-card settings-danger-card">
+
+    <h2>{{ settings_text.delete_title }}</h2>
+
+    <p>{{ settings_text.delete_description }}</p>
+
+    {% if deletion_request
+          and deletion_request.status == "confirmed" %}
+
+        <div class="settings-notice">
+
+            {{ settings_text.deletion_confirmed }}
+
+        </div>
+
+    {% elif deletion_request
+            and deletion_request.status == "pending" %}
+
+        <a class="settings-button settings-secondary"
+           href="{{ url_for('settings.confirm_deletion') }}">
+
+            {{ settings_text.confirm_code }}
+
+        </a>
+
+    {% else %}
+
+        <form method="post"
+              action="{{ url_for('settings.delete_account') }}"
+              data-confirm="{{ settings_text.delete_confirm }}">
+
+            {{ action_form.hidden_tag() }}
+
+            <button type="submit"
+                    class="settings-button settings-danger"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.delete_account }}
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    {% if deletion_request
+          and deletion_request.status in ("pending", "confirmed") %}
+
+        <form method="post"
+              action="{{ url_for('settings.cancel_deletion') }}">
+
+            {{ action_form.hidden_tag() }}
+
+            <button type="submit"
+                    class="settings-button settings-secondary">
+
+                {{ settings_text.cancel_deletion }}
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</article>

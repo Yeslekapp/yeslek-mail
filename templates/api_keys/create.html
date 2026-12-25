@@ -1,0 +1,213 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+
+    {{ api_text.create_key }}
+
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/api_keys.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="api-keys-page">
+
+        <a
+            href="{{ url_for('api_keys.index') }}"
+            class="api-back"
+        >
+
+            <span aria-hidden="true">←</span>
+
+            {{ api_text.back }}
+
+        </a>
+
+        <header class="api-keys-header">
+
+            <div>
+
+                <h1>{{ api_text.create_key }}</h1>
+
+                <p>{{ api_text.create_description }}</p>
+
+            </div>
+
+        </header>
+
+        {% if preview_mode %}
+
+            <div class="api-notice">
+
+                {{ api_text.preview_notice }}
+
+            </div>
+
+        {% endif %}
+
+        <section class="api-card api-form-card">
+
+            <form
+                method="POST"
+                action="{{ url_for('api_keys.create') }}"
+                class="api-form"
+                data-submit-once
+            >
+
+                {{ form.hidden_tag() }}
+
+                <!-- Key name -->
+
+                <div class="api-form-group">
+
+                    <label for="name">
+
+                        {{ api_text.name }}
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="api-input"
+                        placeholder="{{ api_text.name_placeholder }}"
+                        value="{{ form.name.data or '' }}"
+                        maxlength="100"
+                        autocomplete="off"
+                        required
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+
+                    <small>{{ api_text.name_hint }}</small>
+
+                </div>
+
+                <!-- Permissions -->
+
+                <div class="api-form-group">
+
+                    <label for="scope">
+
+                        {{ api_text.permissions }}
+
+                    </label>
+
+                    <select
+                        id="scope"
+                        name="scope"
+                        class="api-input"
+                        required
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+
+                        {% for value, label in form.scope.choices %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if form.scope.data == value %}selected{% endif %}
+                            >
+
+                                {{ api_text[label] }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- Expiration -->
+
+                <div class="api-form-group">
+
+                    <label for="expiration_days">
+
+                        {{ api_text.expiration }}
+
+                    </label>
+
+                    <select
+                        id="expiration_days"
+                        name="expiration_days"
+                        class="api-input"
+                        required
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+
+                        {% for value, label in form.expiration_days.choices %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if form.expiration_days.data == value %}selected{% endif %}
+                            >
+
+                                {{ api_text[label] }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="api-notice">
+
+                    {{ api_text.security_notice }}
+
+                </div>
+
+                <!-- Actions -->
+
+                <div class="api-actions">
+
+                    <a
+                        href="{{ url_for('api_keys.index') }}"
+                        class="api-button-secondary"
+                    >
+
+                        {{ api_text.cancel }}
+
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="api-button"
+                        {% if preview_mode %}disabled{% endif %}
+                    >
+
+                        {{ api_text.create_key }}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/api_keys.js') }}"
+        defer
+    ></script>
+
+{% endblock %}

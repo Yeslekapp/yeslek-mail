@@ -1,0 +1,588 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ history_text.detail_title }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/history.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<section class="history-page">
+
+    <!-- Back navigation -->
+
+    <a
+        href="{{ url_for('history.index') }}"
+        class="history-back-link"
+    >
+        <span aria-hidden="true">&larr;</span>
+
+        {{ history_text.back }}
+
+    </a>
+
+    <!-- Page header -->
+
+    <header class="history-header">
+
+        <div>
+
+            <h1>
+                {{ history_text.detail_title }}
+            </h1>
+
+            <p>
+                {{ history_text.detail_description }}
+            </p>
+
+        </div>
+
+        <span class="history-badge history-status-{{ message.status }}">
+
+            {{ email_text.statuses.get(
+                message.status,
+                history_text.unknown
+            ) }}
+
+        </span>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="history-notice">
+
+            {{ history_text.preview_notice }}
+
+        </div>
+
+    {% endif %}
+
+    {% if message.content_deleted_at %}
+
+        <div class="history-notice history-notice-warning">
+
+            {{ history_text.retention_notice }}
+
+        </div>
+
+    {% endif %}
+
+    <div class="history-detail-grid">
+
+        <!-- Message information -->
+
+        <article class="history-card">
+
+            <div class="history-card-header">
+
+                <h2>
+                    {{ history_text.message_information }}
+                </h2>
+
+            </div>
+
+            <dl class="history-details">
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.reference }}
+                    </dt>
+
+                    <dd>
+
+                        <div class="history-copy-row">
+
+                            <code id="history-reference">
+
+                                {{ message.id }}
+
+                            </code>
+
+                            <button
+                                type="button"
+                                class="history-button history-button-secondary history-copy-button"
+                                data-copy-target="history-reference"
+                                data-copy-success="{{ history_text.copied }}"
+                                data-copy-error="{{ history_text.copy_error }}"
+                            >
+                                {{ history_text.copy }}
+                            </button>
+
+                        </div>
+
+                    </dd>
+
+                </div>
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.sender }}
+                    </dt>
+
+                    <dd>
+
+                        {% if message.sender_name %}
+
+                            <strong>
+                                {{ message.sender_name }}
+                            </strong>
+
+                        {% endif %}
+
+                        <span>
+                            {{ message.sender_email }}
+                        </span>
+
+                    </dd>
+
+                </div>
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.recipient }}
+                    </dt>
+
+                    <dd>
+
+                        {% for recipient in message.recipients %}
+
+                            <span>
+                                {{ recipient }}
+                            </span>
+
+                        {% else %}
+
+                            {{ history_text.not_available }}
+
+                        {% endfor %}
+
+                    </dd>
+
+                </div>
+
+                {% if message.cc %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ email_text.cc }}
+                        </dt>
+
+                        <dd>
+
+                            {% for recipient in message.cc %}
+
+                                <span>
+                                    {{ recipient }}
+                                </span>
+
+                            {% endfor %}
+
+                        </dd>
+
+                    </div>
+
+                {% endif %}
+
+                {% if message.bcc %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ email_text.bcc }}
+                        </dt>
+
+                        <dd>
+
+                            {% for recipient in message.bcc %}
+
+                                <span>
+                                    {{ recipient }}
+                                </span>
+
+                            {% endfor %}
+
+                        </dd>
+
+                    </div>
+
+                {% endif %}
+
+                {% if message.reply_to %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ email_text.reply_to }}
+                        </dt>
+
+                        <dd>
+                            {{ message.reply_to }}
+                        </dd>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.subject }}
+                    </dt>
+
+                    <dd>
+
+                        {% if message.content_deleted_at %}
+
+                            {{ history_text.content_deleted }}
+
+                        {% else %}
+
+                            {{ message.subject }}
+
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.source }}
+                    </dt>
+
+                    <dd>
+
+                        {{ history_text.sources.get(
+                            message.source,
+                            history_text.unknown
+                        ) }}
+
+                    </dd>
+
+                </div>
+
+            </dl>
+
+        </article>
+
+        <!-- Delivery information -->
+
+        <article class="history-card">
+
+            <div class="history-card-header">
+
+                <h2>
+                    {{ history_text.delivery_information }}
+                </h2>
+
+            </div>
+
+            <dl class="history-details">
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.status }}
+                    </dt>
+
+                    <dd>
+
+                        <span class="history-badge history-status-{{ message.status }}">
+
+                            {{ email_text.statuses.get(
+                                message.status,
+                                history_text.unknown
+                            ) }}
+
+                        </span>
+
+                    </dd>
+
+                </div>
+
+                <div class="history-detail-row">
+
+                    <dt>
+                        {{ history_text.attempts }}
+                    </dt>
+
+                    <dd>
+                        {{ message.attempts }}
+                    </dd>
+
+                </div>
+
+                {% for label, value in [
+                    (history_text.created_at, message.created_at),
+                    (history_text.sent_at, message.sent_at),
+                    (history_text.delivered_at, message.delivered_at),
+                    (history_text.failed_at, message.failed_at),
+                    (history_text.expires_at, message.content_expires_at)
+                ] %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ label }}
+                        </dt>
+
+                        <dd>
+
+                            {% if value %}
+
+                                <time datetime="{{ value.isoformat() }}">
+
+                                    {{ value.strftime(
+                                        "%d/%m/%Y %H:%M:%S"
+                                        if locale == "fr"
+                                        else "%Y-%m-%d %H:%M:%S"
+                                    ) }}
+
+                                    UTC
+
+                                </time>
+
+                            {% else %}
+
+                                {{ history_text.not_available }}
+
+                            {% endif %}
+
+                        </dd>
+
+                    </div>
+
+                {% endfor %}
+
+                {% if message.smtp_response_code %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ history_text.smtp_code }}
+                        </dt>
+
+                        <dd>
+                            {{ message.smtp_response_code }}
+                        </dd>
+
+                    </div>
+
+                {% endif %}
+
+                {% if message.error_code %}
+
+                    <div class="history-detail-row">
+
+                        <dt>
+                            {{ history_text.error_code }}
+                        </dt>
+
+                        <dd>
+
+                            <code class="history-error-code">
+
+                                {{ message.error_code }}
+
+                            </code>
+
+                        </dd>
+
+                    </div>
+
+                {% endif %}
+
+            </dl>
+
+        </article>
+
+    </div>
+
+    <!-- Message content -->
+
+    <article class="history-card">
+
+        <div class="history-card-header">
+
+            <h2>
+                {{ history_text.message_content }}
+            </h2>
+
+        </div>
+
+        {% if message.content_deleted_at %}
+
+            <p class="history-muted">
+
+                {{ history_text.retention_notice }}
+
+            </p>
+
+        {% elif message.text_body or message.html_body %}
+
+            {% if message.text_body %}
+
+                <h3 class="history-content-label">
+
+                    {{ email_text.plain_text }}
+
+                </h3>
+
+                <pre class="history-message-body">{{ message.text_body }}</pre>
+
+            {% endif %}
+
+            {% if message.html_body %}
+
+                <details
+                    class="history-html-details"
+                    {% if not message.text_body %}
+                        open
+                    {% endif %}
+                >
+
+                    <summary>
+
+                        {{ history_text.view_html }}
+
+                    </summary>
+
+                    <p class="history-muted">
+
+                        {{ history_text.html_security_notice }}
+
+                    </p>
+
+                    <pre class="history-message-body">{{ message.html_body }}</pre>
+
+                </details>
+
+            {% endif %}
+
+        {% else %}
+
+            <p class="history-muted">
+
+                {{ history_text.no_content }}
+
+            </p>
+
+        {% endif %}
+
+    </article>
+
+    <!-- Attachments -->
+
+    <article class="history-card">
+
+        <div class="history-card-header">
+
+            <h2>
+
+                {{ email_text.attachments }}
+
+                ({{ message.attachments|length }})
+
+            </h2>
+
+        </div>
+
+        {% if message.content_deleted_at %}
+
+            <p class="history-muted">
+
+                {{ history_text.retention_notice }}
+
+            </p>
+
+        {% elif message.attachments %}
+
+            <div class="history-attachment-list">
+
+                {% for attachment in message.attachments %}
+
+                    <div class="history-attachment">
+
+                        <div class="history-attachment-icon">
+
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                aria-hidden="true"
+                            >
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <path d="M14 2v6h6"/>
+                            </svg>
+
+                        </div>
+
+                        <div class="history-attachment-info">
+
+                            <strong>
+                                {{ attachment.filename }}
+                            </strong>
+
+                            <span>
+
+                                {{ attachment.content_type }}
+
+                                &middot;
+
+                                {{ "%.1f"|format(
+                                    attachment.size / 1024
+                                ) }}
+
+                                {{ history_text.kilobytes }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="history-muted">
+
+                {{ history_text.no_attachments }}
+
+            </p>
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/history.js') }}"
+        defer
+    ></script>
+{% endblock %}

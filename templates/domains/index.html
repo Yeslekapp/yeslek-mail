@@ -1,0 +1,215 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ domain_text.title }}
+{% endblock %}
+
+{% block styles %}
+
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/domains.css') }}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="domains-page">
+
+        <!-- Page header -->
+
+        <header class="domains-header">
+
+            <div>
+
+                <h1>{{ domain_text.title }}</h1>
+
+                <p>{{ domain_text.description }}</p>
+
+            </div>
+
+            <a
+                href="{{ url_for('domains.create') }}"
+                class="domains-button"
+            >
+                <span aria-hidden="true">+</span>
+
+                {{ domain_text.add_domain }}
+            </a>
+
+        </header>
+
+        <!-- Preview notice -->
+
+        {% if preview_mode %}
+
+            <div class="domains-notice">
+
+                {{ domain_text.preview_notice }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- Domain statistics -->
+
+        <div class="domains-stats">
+
+            <article class="domains-stat">
+
+                <span>{{ domain_text.total }}</span>
+
+                <strong class="domains-blue">
+
+                    {{ total_domains }}
+
+                </strong>
+
+            </article>
+
+            <article class="domains-stat">
+
+                <span>{{ domain_text.verified }}</span>
+
+                <strong class="domains-green">
+
+                    {{ verified_domains }}
+
+                </strong>
+
+            </article>
+
+            <article class="domains-stat">
+
+                <span>{{ domain_text.pending }}</span>
+
+                <strong class="domains-orange">
+
+                    {{ pending_domains }}
+
+                </strong>
+
+            </article>
+
+        </div>
+
+        <!-- Domain list -->
+
+        <section class="domains-card">
+
+            <h2>{{ domain_text.registered_domains }}</h2>
+
+            {% if domains %}
+
+                <div class="domains-table-wrapper">
+
+                    <table class="domains-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>{{ domain_text.domain_name }}</th>
+
+                                <th>{{ domain_text.status }}</th>
+
+                                <th>SPF</th>
+
+                                <th>DKIM</th>
+
+                                <th>DMARC</th>
+
+                                <th>{{ domain_text.actions }}</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for domain in domains %}
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong>{{ domain.name }}</strong>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="domains-badge {{ 'is-verified' if domain.is_verified else 'is-pending' }}">
+
+                                            {{ domain_text.verified if domain.is_verified else domain_text.pending }}
+
+                                        </span>
+
+                                    </td>
+
+                                    {% for status in [
+                                        domain.spf_verified,
+                                        domain.dkim_verified,
+                                        domain.dmarc_verified
+                                    ] %}
+
+                                        <td>
+
+                                            <span class="{{ 'domains-green' if status else 'domains-orange' }}">
+
+                                                {{ domain_text.configured if status else domain_text.pending }}
+
+                                            </span>
+
+                                        </td>
+
+                                    {% endfor %}
+
+                                    <td>
+
+                                        <a
+                                            class="domains-link"
+                                            href="{{ url_for('domains.detail', domain_id=domain.id) }}"
+                                        >
+                                            {{ domain_text.manage }}
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="domains-empty">
+
+                    <h3>{{ domain_text.empty_title }}</h3>
+
+                    <p>{{ domain_text.empty_description }}</p>
+
+                    <a
+                        class="domains-button"
+                        href="{{ url_for('domains.create') }}"
+                    >
+                        {{ domain_text.add_domain }}
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </section>
+
+{% endblock %}

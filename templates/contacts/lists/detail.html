@@ -1,0 +1,151 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/contacts.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="contacts-page">
+
+    <a class="ct-link"
+       href="{{ url_for('contact_lists.index') }}">
+        &larr; {{ contact_text.back }}
+    </a>
+
+    <header class="ct-header">
+
+        <div>
+            <h1>{{ item.name }}</h1>
+            <p>{{ item.description or "" }}</p>
+        </div>
+
+        <a class="ct-button ct-primary"
+           href="{{ url_for('contact_lists.edit', list_id=item.id) }}">
+            {{ contact_text.edit }}
+        </a>
+
+    </header>
+
+    {% if is_preview %}
+        <div class="ct-notice">{{ contact_text.preview_notice }}</div>
+    {% endif %}
+
+    <article class="ct-card">
+
+        <h2>{{ contact_text.member_count.format(count=total) }}</h2>
+
+        <div class="ct-table-wrapper">
+
+            <table class="ct-table">
+
+                <thead>
+                    <tr>
+                        <th>{{ contact_text.name }}</th>
+                        <th>{{ contact_text.email }}</th>
+                        <th>{{ contact_text.status }}</th>
+                        <th>{{ contact_text.actions }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for contact in contacts %}
+
+                        <tr>
+
+                            <td>{{ contact.full_name }}</td>
+
+                            <td>{{ contact.email }}</td>
+
+                            <td>
+                                <span class="ct-badge ct-{{ contact.consent_status }}">
+                                    {{ contact_text.statuses[contact.consent_status] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="ct-link"
+                                   href="{{ url_for('contacts.detail', contact_id=contact.id) }}">
+                                    {{ contact_text.view }}
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="4" class="ct-empty">
+                                {{ contact_text.empty }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <nav class="ct-pagination"
+             aria-label="{{ contact_text.pagination }}">
+
+            {% if page > 1 %}
+                <a class="ct-button ct-secondary"
+                   href="{{ url_for('contact_lists.detail', list_id=item.id, page=page-1) }}">
+                    {{ contact_text.previous }}
+                </a>
+            {% endif %}
+
+            <span>{{ page }} / {{ pages }}</span>
+
+            {% if page < pages %}
+                <a class="ct-button ct-secondary"
+                   href="{{ url_for('contact_lists.detail', list_id=item.id, page=page+1) }}">
+                    {{ contact_text.next }}
+                </a>
+            {% endif %}
+
+        </nav>
+
+    </article>
+
+    <article class="ct-card">
+
+        <h2>{{ contact_text.actions }}</h2>
+
+        <p>{{ contact_text.delete_list_hint }}</p>
+
+        <form method="post"
+              action="{{ url_for('contact_lists.delete', list_id=item.id) }}"
+              data-confirm="{{ contact_text.delete_confirm }}"
+              data-single-submit>
+
+            {{ action_form.hidden_tag() }}
+
+            <button type="submit"
+                    class="ct-button ct-danger"
+                    {% if is_preview %}disabled{% endif %}>
+                {{ contact_text.delete }}
+            </button>
+
+        </form>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script defer
+            src="{{ url_for('static', filename='js/contacts.js') }}">
+    </script>
+{% endblock %}

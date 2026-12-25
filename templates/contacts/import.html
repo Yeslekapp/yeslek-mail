@@ -1,0 +1,104 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}{{ contact_text.import_csv }}{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/contacts.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="contacts-page">
+
+    <a class="ct-link" href="{{ url_for('contacts.index') }}">
+        &larr; {{ contact_text.back }}
+    </a>
+
+    <header class="ct-header">
+        <div>
+            <h1>{{ contact_text.import_csv }}</h1>
+            <p>{{ contact_text.import_description }}</p>
+        </div>
+    </header>
+
+    {% if is_preview %}
+        <div class="ct-notice">{{ contact_text.preview_notice }}</div>
+    {% endif %}
+
+    <article class="ct-card">
+
+        <h2>{{ contact_text.csv_format }}</h2>
+
+        <pre class="ct-code">email,first_name,last_name,phone
+ahmad@example.com,Ahmad,Demo,+33600000000
+sarah@example.com,Sarah,Demo,</pre>
+
+        <p class="ct-muted">{{ contact_text.import_hint }}</p>
+
+    </article>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="ct-form"
+          data-single-submit>
+
+        {{ form.hidden_tag() }}
+
+        {% if form.errors %}
+            <div class="ct-error">
+                {{ contact_text.errors.invalid_file }}
+            </div>
+        {% endif %}
+
+        <article class="ct-card">
+
+            <div class="ct-upload">
+
+                <label for="file">
+                    {{ contact_text.choose_file }}
+                </label>
+
+                {{ form.file(
+                    class_="ct-input",
+                    accept=".csv,text/csv"
+                ) }}
+
+                <span id="ct-file-name" aria-live="polite"></span>
+
+            </div>
+
+        </article>
+
+        <div class="ct-notice">
+            {{ contact_text.consent_notice }}
+        </div>
+
+        <div class="ct-actions ct-end">
+
+            <a class="ct-button ct-secondary"
+               href="{{ url_for('contacts.index') }}">
+                {{ contact_text.cancel }}
+            </a>
+
+            <button type="submit"
+                    class="ct-button ct-primary"
+                    {% if is_preview %}disabled{% endif %}>
+                {{ contact_text.import_csv }}
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script defer
+            src="{{ url_for('static', filename='js/contacts.js') }}">
+    </script>
+{% endblock %}

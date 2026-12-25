@@ -1,0 +1,76 @@
+{% extends "layouts/dashboard.html" %}
+
+{% block title %}
+    {{ settings_text.title }}
+{% endblock %}
+
+{% block styles %}
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="settings-page">
+
+    <header class="settings-header">
+
+        <h1>{{ settings_text.title }}</h1>
+
+        <p>{{ settings_text.description }}</p>
+
+    </header>
+
+    {% if is_preview %}
+
+        <div class="settings-notice">
+            {{ settings_text.preview_notice }}
+        </div>
+
+    {% endif %}
+
+    {% include "settings/components/navigation.html" %}
+
+    {% if active_section == "profile" %}
+
+        {% include "settings/components/profile.html" %}
+
+    {% elif active_section == "security" %}
+
+        {% include "settings/components/security.html" %}
+
+    {% elif active_section == "sessions" %}
+
+        {% include "settings/components/sessions.html" %}
+
+    {% elif active_section == "preferences" %}
+
+        {% include "settings/components/preferences.html" %}
+
+    {% elif active_section == "notifications" %}
+
+        {% include "settings/components/notifications.html" %}
+
+    {% elif active_section == "privacy" %}
+
+        {% include "settings/components/privacy.html" %}
+
+        {% include "settings/components/delete_account.html" %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ super() }}
+
+    <script defer
+            src="{{ url_for('static', filename='js/settings.js') }}">
+    </script>
+
+{% endblock %}

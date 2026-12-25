@@ -1,0 +1,87 @@
+<article class="settings-card">
+
+    <h2>{{ settings_text.sections.notifications }}</h2>
+
+    <p>{{ settings_text.notifications_notice }}</p>
+
+    <form method="post"
+          action="{{ url_for('settings.notifications') }}"
+          class="settings-form">
+
+        {{ notifications_form.hidden_tag() }}
+
+        <label class="settings-switch-row">
+
+            <span>
+
+                <strong>
+
+                    {{ settings_text.activity_notifications }}
+
+                </strong>
+
+                <small>
+
+                    {{ settings_text.activity_notifications_hint }}
+
+                </small>
+
+            </span>
+
+            {{ notifications_form.activity_notifications(
+                class="settings-switch"
+            ) }}
+
+        </label>
+
+        <label class="settings-switch-row">
+
+            <span>
+
+                <strong>
+
+                    {{ settings_text.marketing_notifications }}
+
+                </strong>
+
+                <small>
+
+                    {{ settings_text.marketing_notifications_hint }}
+
+                </small>
+
+            </span>
+
+            {{ notifications_form.marketing_notifications(
+                class="settings-switch"
+            ) }}
+
+        </label>
+
+        <div class="settings-security-row">
+
+            <div>
+
+                <strong>{{ settings_text.security_notifications }}</strong>
+
+                <p>{{ settings_text.security_notifications_hint }}</p>
+
+            </div>
+
+        </div>
+
+        <div class="settings-actions">
+
+            <button type="submit"
+                    class="settings-button settings-primary"
+                    {% if is_preview %}disabled{% endif %}>
+
+                {{ settings_text.save }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</article>
