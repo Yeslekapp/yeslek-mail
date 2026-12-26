@@ -1,8 +1,8 @@
-from workers.email_worker import deliver_email
-from workers.webhook_worker import dispatch_webhook
+# ---------------------------
+# Yeslek Mail Workers
+# ---------------------------
 
+"""Background workers for Yeslek Mail."""
 
-__all__ = [
-    "deliver_email",
-    "dispatch_webhook",
-]
+# Workers are registered explicitly
+# through extensions.py.
