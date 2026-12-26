@@ -23,9 +23,9 @@ from models.user import User, utc_now
 
 from models.otp import LoginOTP
 
-from services.email_service import (
-    EmailService,
-    EmailDeliveryError,
+from services.brevo_service import (
+    BrevoService,
+    BrevoDeliveryError,
 )
 
 
@@ -522,8 +522,10 @@ class OTPService:
                 "OTP revocation failed"
             ) from None
 
+
+
     # ---------------------------
-    # Deliver OTP
+    # Deliver OTP through Brevo
     # ---------------------------
 
     @classmethod
@@ -534,7 +536,7 @@ class OTPService:
 
         try:
 
-            EmailService.send_login_otp(
+            BrevoService.send_login_otp(
 
                 recipient=issued.recipient,
 
@@ -546,7 +548,7 @@ class OTPService:
 
             )
 
-        except EmailDeliveryError:
+        except BrevoDeliveryError:
 
             # ---------------------------
             # Revoke undelivered code
@@ -560,7 +562,7 @@ class OTPService:
 
             current_app.logger.warning(
 
-                "Login OTP delivery failed"
+                "Login OTP delivery failed",
 
             )
 
