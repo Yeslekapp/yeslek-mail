@@ -325,7 +325,30 @@ class Config:
     OTP_MAX_REQUESTS_PER_EMAIL = 3
 
     OTP_MAX_REQUESTS_PER_IP = 10
+    # ---------------------------
+    # Brevo - Authentication OTP
+    # ---------------------------
 
+    BREVO_API_KEY = os.getenv(
+        "BREVO_API_KEY",
+        "",
+    ).strip()
+
+    BREVO_FROM_EMAIL = os.getenv(
+        "BREVO_FROM_EMAIL",
+        "",
+    ).strip()
+
+    BREVO_FROM_NAME = os.getenv(
+        "BREVO_FROM_NAME",
+        "Yeslek Mail",
+    ).strip()
+
+    BREVO_TIMEOUT_SECONDS = _env_int(
+        "BREVO_TIMEOUT_SECONDS",
+        10,
+        minimum=1,
+    )
     # ---------------------------
     # SMTP / Postfix
     # ---------------------------
@@ -540,29 +563,7 @@ def validate_config(
         raise RuntimeError(
             "Preview mode is forbidden on Cloud Run"
         )
-    # ---------------------------
-    # Brevo OTP validation
-    # ---------------------------
 
-    if not config.get("BREVO_API_KEY"):
-
-        raise RuntimeError(
-            "BREVO_API_KEY is not configured"
-        )
-
-    if not config.get("BREVO_FROM_EMAIL"):
-
-        raise RuntimeError(
-            "BREVO_FROM_EMAIL is not configured"
-        )
-
-    if not 1 <= config.get(
-        "BREVO_TIMEOUT_SECONDS", 0
-    ) <= 60:
-
-        raise RuntimeError(
-            "Invalid BREVO_TIMEOUT_SECONDS"
-        )
     # ---------------------------
     # Secret key validation
     # ---------------------------
@@ -667,7 +668,35 @@ def validate_config(
     if preview_only:
 
         return
+    # ---------------------------
+    # Brevo OTP validation
+    # ---------------------------
 
+    if not config.get("BREVO_API_KEY"):
+
+        raise RuntimeError(
+            "BREVO_API_KEY is not configured"
+        )
+
+    if not config.get("BREVO_FROM_EMAIL"):
+
+        raise RuntimeError(
+            "BREVO_FROM_EMAIL is not configured"
+        )
+
+    if not config.get("BREVO_FROM_NAME"):
+
+        raise RuntimeError(
+            "BREVO_FROM_NAME is not configured"
+        )
+
+    if not 1 <= config.get(
+        "BREVO_TIMEOUT_SECONDS", 0
+    ) <= 60:
+
+        raise RuntimeError(
+            "Invalid BREVO_TIMEOUT_SECONDS"
+        )
     # ---------------------------
     # Database validation
     # ---------------------------
