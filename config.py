@@ -296,6 +296,28 @@ class Config:
     )
 
     # ---------------------------
+    # Private administrator login
+    # ---------------------------
+
+    PRIVATE_LOGIN_ENABLED = _env_bool(
+        "PRIVATE_LOGIN_ENABLED",
+        False,
+    )
+
+    PRIVATE_LOGIN_EMAIL = os.getenv(
+        "PRIVATE_LOGIN_EMAIL",
+        "",
+    ).strip().lower()
+
+    PRIVATE_LOGIN_CODE_HASH = os.getenv(
+        "PRIVATE_LOGIN_CODE_HASH",
+        "",
+    )
+
+    PRIVATE_LOGIN_MAX_ATTEMPTS = 5
+
+    PRIVATE_LOGIN_LOCK_SECONDS = 1800
+    # ---------------------------
     # OTP security
     # ---------------------------
 

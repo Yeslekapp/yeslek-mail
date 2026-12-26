@@ -40,6 +40,11 @@ from services.otp_service import (
     OTPUnavailable,
 )
 
+from services.private_login_service import (
+    PrivateLoginService,
+    PrivateLoginUnavailable,
+)
+
 from services.session_service import (
     SessionService,
 )
@@ -163,7 +168,7 @@ def _get_ip() -> str:
 
 
 # ---------------------------
-# Clear OTP session
+# Clear pending authentication
 # ---------------------------
 
 def _clear_pending() -> None:
@@ -173,6 +178,31 @@ def _clear_pending() -> None:
     session.pop("otp_masked_email", None)
 
     session.pop("otp_issued_at", None)
+
+    session.pop("private_login_email", None)
+
+
+# ---------------------------
+# Get private login email
+# ---------------------------
+
+def _get_private_email() -> str | None:
+
+    value = session.get(
+        "private_login_email"
+    )
+
+    if not isinstance(value, str):
+
+        return None
+
+    value = value.strip().lower()
+
+    if not value:
+
+        return None
+
+    return value
 
 
 # ---------------------------
@@ -258,6 +288,10 @@ def _is_challenge_expired() -> bool:
 
 def _get_resend_wait() -> int:
 
+    if _get_private_email() is not None:
+
+        return 0
+
     issued_at = _get_issued_at()
 
     if issued_at is None:
@@ -336,6 +370,28 @@ def _flash_form_errors(
 
 
 # ---------------------------
+# Store pending challenge
+# ---------------------------
+
+def _store_pending(
+    challenge_id: uuid.UUID,
+    email: str,
+) -> None:
+
+    session["otp_challenge_id"] = str(
+        challenge_id
+    )
+
+    session["otp_masked_email"] = _mask_email(
+        email
+    )
+
+    session["otp_issued_at"] = int(
+        time.time()
+    )
+
+
+# ---------------------------
 # Login
 # ---------------------------
 
@@ -378,7 +434,33 @@ def login():
         email = form.email.data
 
         # ---------------------------
-        # Request OTP
+        # Private administrator login
+        # ---------------------------
+
+        if PrivateLoginService.matches_email(email):
+
+            session["private_login_email"] = (
+                email.strip().lower()
+            )
+
+            _store_pending(
+
+                challenge_id=uuid.uuid4(),
+
+                email=email,
+
+            )
+
+            return redirect(
+
+                url_for("auth.otp"),
+
+                code=303,
+
+            )
+
+        # ---------------------------
+        # Request normal OTP
         # ---------------------------
 
         try:
@@ -407,16 +489,12 @@ def login():
             # Store pending challenge
             # ---------------------------
 
-            session["otp_challenge_id"] = str(
-                challenge_id
-            )
+            _store_pending(
 
-            session["otp_masked_email"] = _mask_email(
-                email
-            )
+                challenge_id=challenge_id,
 
-            session["otp_issued_at"] = int(
-                time.time()
+                email=email,
+
             )
 
             return redirect(
@@ -484,6 +562,10 @@ def otp():
 
     issued_at = _get_issued_at()
 
+    private_email = _get_private_email()
+
+    private_login = private_email is not None
+
     # ---------------------------
     # Validate pending challenge
     # ---------------------------
@@ -497,7 +579,28 @@ def otp():
         )
 
     # ---------------------------
-    # Check OTP expiration
+    # Validate private login
+    # ---------------------------
+
+    if (
+        private_email is not None
+        and not PrivateLoginService.matches_email(
+            private_email
+        )
+    ):
+
+        _clear_pending()
+
+        return redirect(
+
+            url_for("auth.login"),
+
+            code=303,
+
+        )
+
+    # ---------------------------
+    # Check challenge expiration
     # ---------------------------
 
     if _is_challenge_expired():
@@ -526,15 +629,38 @@ def otp():
 
         try:
 
-            user = OTPService.verify(
+            # ---------------------------
+            # Verify private code
+            # ---------------------------
 
-                challenge_id=challenge_id,
+            if private_email is not None:
 
-                code=form.code.data,
+                user = PrivateLoginService.verify(
 
-            )
+                    email=private_email,
 
-        except OTPUnavailable:
+                    code=form.code.data,
+
+                )
+
+            # ---------------------------
+            # Verify normal OTP
+            # ---------------------------
+
+            else:
+
+                user = OTPService.verify(
+
+                    challenge_id=challenge_id,
+
+                    code=form.code.data,
+
+                )
+
+        except (
+            OTPUnavailable,
+            PrivateLoginUnavailable,
+        ):
 
             flash(
 
@@ -547,7 +673,7 @@ def otp():
         else:
 
             # ---------------------------
-            # Validate OTP result
+            # Validate verification result
             # ---------------------------
 
             if user is None:
@@ -733,6 +859,8 @@ def otp():
 
         resend_wait=_get_resend_wait(),
 
+        private_login=private_login,
+
     )
 
 
@@ -755,6 +883,14 @@ def resend_otp():
         return redirect(
             url_for("dashboard.index")
         )
+
+    # ---------------------------
+    # Disable private code resend
+    # ---------------------------
+
+    if _get_private_email() is not None:
+
+        abort(403)
 
     locale, translations = _get_translations()
 
