@@ -40,11 +40,6 @@ from services.otp_service import (
     OTPUnavailable,
 )
 
-from services.private_login_service import (
-    PrivateLoginService,
-    PrivateLoginUnavailable,
-)
-
 from services.session_service import (
     SessionService,
 )
@@ -179,30 +174,8 @@ def _clear_pending() -> None:
 
     session.pop("otp_issued_at", None)
 
+    # Remove legacy private login session data.
     session.pop("private_login_email", None)
-
-
-# ---------------------------
-# Get private login email
-# ---------------------------
-
-def _get_private_email() -> str | None:
-
-    value = session.get(
-        "private_login_email"
-    )
-
-    if not isinstance(value, str):
-
-        return None
-
-    value = value.strip().lower()
-
-    if not value:
-
-        return None
-
-    return value
 
 
 # ---------------------------
@@ -287,10 +260,6 @@ def _is_challenge_expired() -> bool:
 # ---------------------------
 
 def _get_resend_wait() -> int:
-
-    if _get_private_email() is not None:
-
-        return 0
 
     issued_at = _get_issued_at()
 
@@ -434,33 +403,7 @@ def login():
         email = form.email.data
 
         # ---------------------------
-        # Private administrator login
-        # ---------------------------
-
-        if PrivateLoginService.matches_email(email):
-
-            session["private_login_email"] = (
-                email.strip().lower()
-            )
-
-            _store_pending(
-
-                challenge_id=uuid.uuid4(),
-
-                email=email,
-
-            )
-
-            return redirect(
-
-                url_for("auth.otp"),
-
-                code=303,
-
-            )
-
-        # ---------------------------
-        # Request normal OTP
+        # Request OTP through Brevo
         # ---------------------------
 
         try:
@@ -558,13 +501,30 @@ def otp():
 
     locale, translations = _get_translations()
 
+    # ---------------------------
+    # Reject legacy private login
+    # challenges
+    # ---------------------------
+
+    if "private_login_email" in session:
+
+        _clear_pending()
+
+        return redirect(
+
+            url_for("auth.login"),
+
+            code=303,
+
+        )
+
+    # ---------------------------
+    # Retrieve pending challenge
+    # ---------------------------
+
     challenge_id = _get_challenge()
 
     issued_at = _get_issued_at()
-
-    private_email = _get_private_email()
-
-    private_login = private_email is not None
 
     # ---------------------------
     # Validate pending challenge
@@ -576,27 +536,6 @@ def otp():
 
         return redirect(
             url_for("auth.login")
-        )
-
-    # ---------------------------
-    # Validate private login
-    # ---------------------------
-
-    if (
-        private_email is not None
-        and not PrivateLoginService.matches_email(
-            private_email
-        )
-    ):
-
-        _clear_pending()
-
-        return redirect(
-
-            url_for("auth.login"),
-
-            code=303,
-
         )
 
     # ---------------------------
@@ -630,37 +569,18 @@ def otp():
         try:
 
             # ---------------------------
-            # Verify private code
+            # Verify OTP challenge
             # ---------------------------
 
-            if private_email is not None:
+            user = OTPService.verify(
 
-                user = PrivateLoginService.verify(
+                challenge_id=challenge_id,
 
-                    email=private_email,
+                code=form.code.data,
 
-                    code=form.code.data,
+            )
 
-                )
-
-            # ---------------------------
-            # Verify normal OTP
-            # ---------------------------
-
-            else:
-
-                user = OTPService.verify(
-
-                    challenge_id=challenge_id,
-
-                    code=form.code.data,
-
-                )
-
-        except (
-            OTPUnavailable,
-            PrivateLoginUnavailable,
-        ):
+        except OTPUnavailable:
 
             flash(
 
@@ -859,7 +779,7 @@ def otp():
 
         resend_wait=_get_resend_wait(),
 
-        private_login=private_login,
+        private_login=False,
 
     )
 
@@ -885,12 +805,21 @@ def resend_otp():
         )
 
     # ---------------------------
-    # Disable private code resend
+    # Reject legacy private login
+    # challenges
     # ---------------------------
 
-    if _get_private_email() is not None:
+    if "private_login_email" in session:
 
-        abort(403)
+        _clear_pending()
+
+        return redirect(
+
+            url_for("auth.login"),
+
+            code=303,
+
+        )
 
     locale, translations = _get_translations()
 
@@ -965,7 +894,7 @@ def resend_otp():
         )
 
     # ---------------------------
-    # Request new OTP
+    # Request new OTP through Brevo
     # ---------------------------
 
     try:
