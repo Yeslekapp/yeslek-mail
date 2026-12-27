@@ -420,7 +420,7 @@ def login():
 
             )
 
-        email = email.strip().casefold()
+        email = email.strip()
 
         # ---------------------------
         # Request OTP through Brevo
@@ -433,6 +433,8 @@ def login():
                 email=email,
 
                 ip_address=_get_ip(),
+
+                locale=locale,
 
             )
 
@@ -649,9 +651,6 @@ def otp():
             elif (
                 not user.is_active
                 or not user.is_email_verified
-                or not OTPService.is_allowed_email(
-                    user.email
-                )
             ):
 
                 _clear_pending()

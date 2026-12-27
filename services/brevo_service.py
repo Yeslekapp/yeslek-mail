@@ -69,32 +69,30 @@ class BrevoService:
             ) from None
 
     # ---------------------------
-    # Validate allowed recipient
+    # Validate recipient
     # ---------------------------
 
-    @staticmethod
+    @classmethod
     def _validate_recipient(
+        cls,
         recipient: str,
     ) -> None:
 
-        allowed_email = current_app.config.get(
-
-            "AUTH_ALLOWED_EMAIL",
-
-            "",
-
-        )
-
-        if (
-            not isinstance(allowed_email, str)
-            or not allowed_email.strip()
-            or recipient.strip().casefold()
-            != allowed_email.strip().casefold()
-        ):
+        if not isinstance(recipient, str):
 
             raise BrevoDeliveryError(
-                "OTP recipient is not authorized"
+                "Invalid OTP recipient"
             )
+
+        if not recipient.strip() or len(recipient) > 254:
+
+            raise BrevoDeliveryError(
+                "Invalid OTP recipient"
+            )
+
+        cls._validate_email(
+            recipient
+        )
 
     # ---------------------------
     # Validate OTP

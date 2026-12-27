@@ -9,6 +9,15 @@ from dataclasses import dataclass, field
 
 from datetime import datetime, timedelta
 
+from argon2 import PasswordHasher
+
+from argon2.exceptions import HashingError
+
+from email_validator import (
+    EmailNotValidError,
+    validate_email,
+)
+
 from flask import current_app
 
 from redis.exceptions import RedisError
@@ -77,38 +86,204 @@ class OTPService:
             )
 
     # ---------------------------
-    # Allowed authentication email
+    # Normalize authentication email
     # ---------------------------
 
     @staticmethod
-    def is_allowed_email(
+    def _normalize_email(
         email: str,
-    ) -> bool:
+    ) -> str | None:
 
         if not isinstance(email, str):
 
-            return False
+            return None
 
-        allowed_email = current_app.config.get(
-            "AUTH_ALLOWED_EMAIL",
-            "",
+        clean_email = email.strip()
+
+        if not clean_email or len(clean_email) > 254:
+
+            return None
+
+        try:
+
+            result = validate_email(
+
+                clean_email,
+
+                check_deliverability=False,
+
+                allow_smtputf8=False,
+
+            )
+
+        except EmailNotValidError:
+
+            return None
+
+        normalized_email = (
+            result.normalized.strip()
         )
 
-        if not isinstance(allowed_email, str):
+        if len(normalized_email) > 254:
 
-            return False
+            return None
 
-        if not allowed_email:
+        return normalized_email
 
-            return False
+    # ---------------------------
+    # Allowed authentication email
+    # ---------------------------
 
-        return hmac.compare_digest(
+    @classmethod
+    def is_allowed_email(
+        cls,
+        email: str,
+    ) -> bool:
 
-            email.strip().casefold().encode("utf-8"),
+        return (
+            cls._normalize_email(email)
+            is not None
+        )
 
-            allowed_email.strip().casefold().encode("utf-8"),
+    # ---------------------------
+    # Lock authentication email
+    # ---------------------------
+
+    @staticmethod
+    def _lock_email(
+        email: str,
+    ) -> None:
+
+        digest = hashlib.sha256(
+
+            (
+                "yeslek-mail:signup:"
+                + email.casefold()
+            ).encode("utf-8")
+
+        ).digest()
+
+        lock_id = int.from_bytes(
+
+            digest[:8],
+
+            byteorder="big",
+
+            signed=True,
 
         )
+
+        db.session.execute(
+
+            select(
+
+                func.pg_advisory_xact_lock(
+                    lock_id
+                )
+
+            )
+
+        )
+
+    # ---------------------------
+    # Create passwordless account
+    # ---------------------------
+
+    @classmethod
+    def _create_user(
+        cls,
+        email: str,
+        locale: str,
+    ) -> User:
+
+        supported_locales = current_app.config.get(
+
+            "SUPPORTED_LANGUAGES",
+
+            ("fr", "en"),
+
+        )
+
+        default_locale = current_app.config.get(
+
+            "DEFAULT_LANGUAGE",
+
+            "fr",
+
+        )
+
+        if locale not in supported_locales:
+
+            locale = default_locale
+
+        # ---------------------------
+        # Generate default account name
+        # ---------------------------
+
+        local_part = email.rsplit(
+            "@",
+            1,
+        )[0]
+
+        full_name = " ".join(
+
+            local_part
+            .replace(".", " ")
+            .replace("_", " ")
+            .replace("-", " ")
+            .split()
+
+        )[:120]
+
+        if not full_name:
+
+            full_name = local_part[:120]
+
+        # ---------------------------
+        # Generate random password hash
+        # ---------------------------
+
+        try:
+
+            password_hash = PasswordHasher().hash(
+
+                secrets.token_urlsafe(48)
+
+            )
+
+        except HashingError:
+
+            raise OTPUnavailable(
+                "Account creation unavailable"
+            ) from None
+
+        # ---------------------------
+        # Create unverified account
+        # ---------------------------
+
+        user = User()
+
+        user.full_name = full_name
+
+        user.email = email
+
+        user.password_hash = password_hash
+
+        user.locale = locale
+
+        user.is_active = True
+
+        user.email_verified_at = None
+
+        # ---------------------------
+        # Save account in transaction
+        # ---------------------------
+
+        db.session.add(user)
+
+        db.session.flush()
+
+        return user
 
     # ---------------------------
     # HMAC signature
@@ -337,7 +512,9 @@ class OTPService:
         if (
             user is None
             or not user.is_active
-            or not OTPService.is_allowed_email(user.email)
+            or not OTPService.is_allowed_email(
+                user.email
+            )
         ):
 
             return None, None
@@ -564,8 +741,6 @@ class OTPService:
                 "OTP revocation failed"
             ) from None
 
-
-
     # ---------------------------
     # Deliver OTP through Brevo
     # ---------------------------
@@ -620,21 +795,26 @@ class OTPService:
         cls,
         email: str,
         ip_address: str,
+        locale: str = "fr",
     ) -> uuid.UUID:
 
         cls._ensure_available()
 
         dummy_challenge = uuid.uuid4()
 
-        if not isinstance(email, str):
+        # ---------------------------
+        # Validate authentication email
+        # ---------------------------
+
+        normalized_email = cls._normalize_email(
+            email
+        )
+
+        if normalized_email is None:
 
             return dummy_challenge
 
-        email = email.strip()
-
-        if not email or len(email) > 320:
-
-            return dummy_challenge
+        email = normalized_email
 
         try:
 
@@ -655,12 +835,12 @@ class OTPService:
                 return dummy_challenge
 
             # ---------------------------
-            # Restrict authentication access
+            # Prevent concurrent registration
             # ---------------------------
 
-            if not cls.is_allowed_email(email):
-
-                return dummy_challenge
+            cls._lock_email(
+                email
+            )
 
             # ---------------------------
             # Find and lock account
@@ -693,22 +873,62 @@ class OTPService:
             # Prevent ambiguous accounts
             # ---------------------------
 
-            if len(users) != 1:
+            if len(users) > 1:
 
                 db.session.rollback()
 
-                return dummy_challenge
+                current_app.logger.warning(
 
-            user = users[0]
+                    "Ambiguous authentication account"
 
-            if (
-                not user.is_active
-                or not cls.is_allowed_email(user.email)
-            ):
-
-                db.session.rollback()
+                )
 
                 return dummy_challenge
+
+            # ---------------------------
+            # Existing account
+            # ---------------------------
+
+            if users:
+
+                user = users[0]
+
+                if (
+                    not user.is_active
+                    or not cls.is_allowed_email(
+                        user.email
+                    )
+                ):
+
+                    db.session.rollback()
+
+                    return dummy_challenge
+
+            # ---------------------------
+            # Automatic registration
+            # ---------------------------
+
+            else:
+
+                if not current_app.config.get(
+
+                    "AUTH_PUBLIC_SIGNUP_ENABLED",
+
+                    False,
+
+                ):
+
+                    db.session.rollback()
+
+                    return dummy_challenge
+
+                user = cls._create_user(
+
+                    email=email,
+
+                    locale=locale,
+
+                )
 
             # ---------------------------
             # Lock existing OTP
@@ -732,6 +952,10 @@ class OTPService:
 
             ).scalar_one_or_none()
 
+            # ---------------------------
+            # Prepare secure OTP
+            # ---------------------------
+
             issued = cls._prepare_otp(
 
                 user,
@@ -747,6 +971,10 @@ class OTPService:
                 db.session.rollback()
 
                 return dummy_challenge
+
+            # ---------------------------
+            # Commit account and OTP
+            # ---------------------------
 
             db.session.commit()
 
@@ -813,7 +1041,9 @@ class OTPService:
                 ip_address
             ):
 
-                return dummy_challenge
+                raise OTPUnavailable(
+                    "OTP request temporarily unavailable"
+                )
 
             # ---------------------------
             # Lock challenge
@@ -853,9 +1083,9 @@ class OTPService:
 
             if now < otp.resend_available_at:
 
-                db.session.rollback()
-
-                return dummy_challenge
+                raise OTPUnavailable(
+                    "OTP resend temporarily unavailable"
+                )
 
             # ---------------------------
             # Email rate limit
@@ -865,9 +1095,9 @@ class OTPService:
                 user.email
             ):
 
-                db.session.rollback()
-
-                return dummy_challenge
+                raise OTPUnavailable(
+                    "OTP request temporarily unavailable"
+                )
 
             # ---------------------------
             # Generate replacement code
@@ -885,9 +1115,13 @@ class OTPService:
 
             if issued is None:
 
-                db.session.rollback()
+                raise OTPUnavailable(
+                    "OTP resend temporarily unavailable"
+                )
 
-                return dummy_challenge
+            # ---------------------------
+            # Commit replacement OTP
+            # ---------------------------
 
             db.session.commit()
 
@@ -1066,6 +1300,10 @@ class OTPService:
             if user.email_verified_at is None:
 
                 user.email_verified_at = now
+
+            # ---------------------------
+            # Commit successful verification
+            # ---------------------------
 
             db.session.commit()
 

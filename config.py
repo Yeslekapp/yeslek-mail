@@ -300,10 +300,10 @@ class Config:
     # Authentication access
     # ---------------------------
 
-    AUTH_ALLOWED_EMAIL = os.getenv(
-        "AUTH_ALLOWED_EMAIL",
-        "admin@yeslek.com",
-    ).strip().casefold()
+    AUTH_PUBLIC_SIGNUP_ENABLED = _env_bool(
+        "AUTH_PUBLIC_SIGNUP_ENABLED",
+        True,
+    )
 
     # ---------------------------
     # OTP security
@@ -682,14 +682,12 @@ def validate_config(
     # Authentication access validation
     # ---------------------------
 
-    allowed_email = config.get(
-        "AUTH_ALLOWED_EMAIL"
-    )
-
-    if allowed_email != "admin@yeslek.com":
+    if type(
+        config.get("AUTH_PUBLIC_SIGNUP_ENABLED")
+    ) is not bool:
 
         raise RuntimeError(
-            "Invalid AUTH_ALLOWED_EMAIL"
+            "Invalid AUTH_PUBLIC_SIGNUP_ENABLED"
         )
     # ---------------------------
     # Brevo OTP validation
