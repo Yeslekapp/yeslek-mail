@@ -36,7 +36,7 @@ class BrevoService:
     )
 
     # ---------------------------
-    # Validate recipient
+    # Validate email
     # ---------------------------
 
     @staticmethod
@@ -47,8 +47,13 @@ class BrevoService:
         try:
 
             result = validate_email(
+
                 email,
+
                 check_deliverability=False,
+
+                allow_smtputf8=False,
+
             )
 
             return result.normalized
@@ -64,6 +69,34 @@ class BrevoService:
             ) from None
 
     # ---------------------------
+    # Validate allowed recipient
+    # ---------------------------
+
+    @staticmethod
+    def _validate_recipient(
+        recipient: str,
+    ) -> None:
+
+        allowed_email = current_app.config.get(
+
+            "AUTH_ALLOWED_EMAIL",
+
+            "",
+
+        )
+
+        if (
+            not isinstance(allowed_email, str)
+            or not allowed_email.strip()
+            or recipient.strip().casefold()
+            != allowed_email.strip().casefold()
+        ):
+
+            raise BrevoDeliveryError(
+                "OTP recipient is not authorized"
+            )
+
+    # ---------------------------
     # Validate OTP
     # ---------------------------
 
@@ -73,7 +106,9 @@ class BrevoService:
     ) -> None:
 
         length = int(
+
             current_app.config["OTP_LENGTH"]
+
         )
 
         if (
@@ -97,9 +132,16 @@ class BrevoService:
     ) -> str:
 
         return (
+
             "yeslek-mail:brevo:otp:"
+
             f"{challenge_id}"
+
         )
+
+    # ---------------------------
+    # Reserve delivery
+    # ---------------------------
 
     @classmethod
     def _reserve_delivery(
@@ -116,10 +158,15 @@ class BrevoService:
             redis_client = get_redis()
 
             reserved = redis_client.set(
+
                 key,
+
                 "pending",
+
                 nx=True,
+
                 ex=86400,
+
             )
 
             if reserved:
@@ -139,7 +186,10 @@ class BrevoService:
                 "OTP delivery already attempted"
             )
 
-        except RedisError:
+        except (
+            RedisError,
+            RuntimeError,
+        ):
 
             raise BrevoDeliveryError(
                 "OTP delivery storage unavailable"
@@ -161,18 +211,28 @@ class BrevoService:
             redis_client = get_redis()
 
             redis_client.set(
+
                 cls._delivery_key(
                     challenge_id
                 ),
+
                 status,
+
                 xx=True,
+
                 keepttl=True,
+
             )
 
-        except RedisError:
+        except (
+            RedisError,
+            RuntimeError,
+        ):
 
             current_app.logger.warning(
+
                 "Unable to update OTP delivery status"
+
             )
 
     # ---------------------------
@@ -185,9 +245,11 @@ class BrevoService:
     ) -> tuple[str, str, str]:
 
         expiration = int(
+
             current_app.config[
                 "OTP_EXPIRATION_SECONDS"
             ]
+
         )
 
         subject = (
@@ -195,23 +257,38 @@ class BrevoService:
         )
 
         text_content = (
+
             f"Your verification code is: {code}\n\n"
+
             f"This code expires in {expiration} seconds.\n"
+
             "Do not share this code with anyone.\n\n"
+
             "If you did not request this code, "
+
             "you can ignore this email.\n\n"
+
             "Yeslek Mail"
+
         )
 
         html_content = f"""
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Yeslek Mail</title>
+
 </head>
+
 <body style="
     margin:0;
     padding:24px;
@@ -237,7 +314,9 @@ class BrevoService:
             Yeslek Mail
         </h2>
 
-        <p style="font-size:16px;">
+        <p style="
+            font-size:16px;
+        ">
             Your verification code is:
         </p>
 
@@ -286,13 +365,18 @@ class BrevoService:
     </div>
 
 </body>
+
 </html>
 """
 
         return (
+
             subject,
+
             text_content,
+
             html_content,
+
         )
 
     # ---------------------------
@@ -310,6 +394,10 @@ class BrevoService:
 
         config = current_app.config
 
+        # ---------------------------
+        # Protect real authentication
+        # ---------------------------
+
         if config.get(
             "PREVIEW_ONLY",
             False,
@@ -318,6 +406,10 @@ class BrevoService:
             raise BrevoDeliveryError(
                 "Brevo is disabled in preview mode"
             )
+
+        # ---------------------------
+        # Validate challenge
+        # ---------------------------
 
         if not isinstance(
             challenge_id,
@@ -328,11 +420,27 @@ class BrevoService:
                 "Invalid OTP challenge"
             )
 
+        # ---------------------------
+        # Validate recipient
+        # ---------------------------
+
         recipient = cls._validate_email(
             recipient
         )
 
+        cls._validate_recipient(
+            recipient
+        )
+
+        # ---------------------------
+        # Validate verification code
+        # ---------------------------
+
         cls._validate_code(code)
+
+        # ---------------------------
+        # Brevo configuration
+        # ---------------------------
 
         api_key = config.get(
             "BREVO_API_KEY"
@@ -352,15 +460,57 @@ class BrevoService:
             10,
         )
 
-        if not api_key or not sender_email:
+        # ---------------------------
+        # Validate API key
+        # ---------------------------
+
+        if (
+            not isinstance(api_key, str)
+            or not api_key.strip()
+        ):
 
             raise BrevoDeliveryError(
-                "Brevo service is not configured"
+                "Brevo API key is not configured"
+            )
+
+        # ---------------------------
+        # Validate sender configuration
+        # ---------------------------
+
+        if (
+            not isinstance(sender_email, str)
+            or not sender_email.strip()
+        ):
+
+            raise BrevoDeliveryError(
+                "Brevo sender is not configured"
+            )
+
+        if (
+            not isinstance(sender_name, str)
+            or not sender_name.strip()
+        ):
+
+            raise BrevoDeliveryError(
+                "Brevo sender name is not configured"
             )
 
         sender_email = cls._validate_email(
             sender_email
         )
+
+        # ---------------------------
+        # Validate timeout
+        # ---------------------------
+
+        if (
+            type(timeout) is not int
+            or not 1 <= timeout <= 60
+        ):
+
+            raise BrevoDeliveryError(
+                "Invalid Brevo timeout"
+            )
 
         # ---------------------------
         # Build email content
@@ -372,28 +522,56 @@ class BrevoService:
             html_content,
         ) = cls._build_message(code)
 
+        # ---------------------------
+        # Request headers
+        # ---------------------------
+
         headers = {
+
             "accept": "application/json",
+
             "content-type": "application/json",
-            "api-key": api_key,
+
+            "api-key": api_key.strip(),
+
         }
 
+        # ---------------------------
+        # Request payload
+        # ---------------------------
+
         payload = {
+
             "sender": {
-                "name": sender_name,
+
+                "name": sender_name.strip(),
+
                 "email": sender_email,
+
             },
+
             "to": [
+
                 {
+
                     "email": recipient,
+
                 },
+
             ],
+
             "subject": subject,
+
             "textContent": text_content,
+
             "htmlContent": html_content,
+
             "tags": [
+
                 "yeslek-mail-login-otp",
+
             ],
+
         }
 
         # ---------------------------
@@ -413,22 +591,33 @@ class BrevoService:
         try:
 
             response = requests.post(
+
                 cls.API_URL,
+
                 headers=headers,
+
                 json=payload,
+
                 timeout=(3, timeout),
+
                 allow_redirects=False,
+
             )
 
         except requests.RequestException:
 
             cls._mark_delivery(
+
                 challenge_id,
+
                 "unknown",
+
             )
 
             current_app.logger.warning(
+
                 "Brevo OTP request failed"
+
             )
 
             raise BrevoDeliveryError(
@@ -436,24 +625,38 @@ class BrevoService:
             ) from None
 
         # ---------------------------
-        # Validate Brevo response
+        # Validate HTTP response
         # ---------------------------
 
         if response.status_code != 201:
 
             cls._mark_delivery(
+
                 challenge_id,
-                "failed",
+
+                (
+                    "unknown"
+                    if response.status_code >= 500
+                    else "failed"
+                ),
+
             )
 
             current_app.logger.warning(
+
                 "Brevo OTP rejected: HTTP %s",
+
                 response.status_code,
+
             )
 
             raise BrevoDeliveryError(
                 "OTP delivery rejected"
             )
+
+        # ---------------------------
+        # Decode Brevo response
+        # ---------------------------
 
         try:
 
@@ -462,22 +665,40 @@ class BrevoService:
         except ValueError:
 
             cls._mark_delivery(
+
                 challenge_id,
+
                 "unknown",
+
             )
 
             raise BrevoDeliveryError(
                 "Invalid Brevo response"
             ) from None
 
+        # ---------------------------
+        # Validate message identifier
+        # ---------------------------
+
         if (
+
             not isinstance(result, dict)
-            or not result.get("messageId")
+
+            or not isinstance(
+                result.get("messageId"),
+                str,
+            )
+
+            or not result["messageId"].strip()
+
         ):
 
             cls._mark_delivery(
+
                 challenge_id,
+
                 "unknown",
+
             )
 
             raise BrevoDeliveryError(
@@ -489,10 +710,19 @@ class BrevoService:
         # ---------------------------
 
         cls._mark_delivery(
+
             challenge_id,
+
             "sent",
+
         )
 
+        # ---------------------------
+        # Secure logging
+        # ---------------------------
+
         current_app.logger.info(
+
             "Login OTP accepted by Brevo"
+
         )

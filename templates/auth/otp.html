@@ -1,7 +1,5 @@
 {% extends "auth/base.html" %}
 
-{% set is_private_login = private_login | default(false) %}
-
 {% block title %}
     {{ auth_text.otp_title }}
 {% endblock %}
@@ -16,13 +14,9 @@
             {{ auth_text.otp_title }}
         </h1>
 
-        {% if not is_private_login %}
-
-            <p class="auth-description">
-                {{ auth_text.otp_description }}
-            </p>
-
-        {% endif %}
+        <p class="auth-description">
+            {{ auth_text.otp_description }}
+        </p>
 
         {% if masked_email | default('', true) | trim %}
 
@@ -91,7 +85,7 @@
 
     {% endif %}
 
-    <!-- OTP and private code verification -->
+    <!-- OTP verification -->
 
     <form
         class="auth-form"
@@ -120,36 +114,30 @@
 
             <input
                 class="form-input otp-input"
-                type="{{ 'password' if is_private_login else 'text' }}"
+                type="text"
                 id="code"
                 name="code"
                 inputmode="numeric"
-                autocomplete="{{ 'current-password' if is_private_login else 'one-time-code' }}"
+                autocomplete="one-time-code"
                 autocapitalize="none"
                 spellcheck="false"
                 pattern="[0-9]{4}"
                 minlength="4"
                 maxlength="4"
                 placeholder="••••"
-                {% if not is_private_login %}
-                    aria-describedby="otp-expiration"
-                {% endif %}
+                aria-describedby="otp-expiration"
                 required
                 autofocus
             >
 
-            <!-- Normal OTP expiration -->
+            <!-- OTP expiration -->
 
-            {% if not is_private_login %}
-
-                <small
-                    class="form-hint"
-                    id="otp-expiration"
-                >
-                    {{ auth_text.otp_expiration }}
-                </small>
-
-            {% endif %}
+            <small
+                class="form-hint"
+                id="otp-expiration"
+            >
+                {{ auth_text.otp_expiration }}
+            </small>
 
         </div>
 
@@ -164,57 +152,51 @@
 
     </form>
 
-    <!-- Normal OTP resend -->
+    <!-- Resend countdown -->
 
-    {% if not is_private_login %}
+    {% set wait = [0, resend_wait | default(60) | int] | max %}
 
-        <!-- Resend countdown -->
+    <!-- Resend OTP -->
 
-        {% set wait = [0, resend_wait | default(60) | int] | max %}
+    <form
+        class="resend-form"
+        action="{{ url_for('auth.resend_otp') }}"
+        method="POST"
+    >
 
-        <!-- Resend OTP -->
+        <!-- CSRF protection -->
 
-        <form
-            class="resend-form"
-            action="{{ url_for('auth.resend_otp') }}"
-            method="POST"
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
         >
 
-            <!-- CSRF protection -->
+        <!-- Resend button -->
 
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
+        <button
+            type="submit"
+            id="resend-button"
+            class="text-button"
+            data-wait="{{ wait }}"
+            data-ready="{{ auth_text.resend_button }}"
+            data-countdown="{{ auth_text.resend_countdown }}"
+            {% if wait > 0 %}disabled{% endif %}
+        >
 
-            <!-- Resend button -->
+            {% if wait > 0 %}
 
-            <button
-                type="submit"
-                id="resend-button"
-                class="text-button"
-                data-wait="{{ wait }}"
-                data-ready="{{ auth_text.resend_button }}"
-                data-countdown="{{ auth_text.resend_countdown }}"
-                {% if wait > 0 %}disabled{% endif %}
-            >
+                {{ auth_text.resend_countdown | replace('{time}', wait ~ 's') }}
 
-                {% if wait > 0 %}
+            {% else %}
 
-                    {{ auth_text.resend_countdown | replace('{time}', wait ~ 's') }}
+                {{ auth_text.resend_button }}
 
-                {% else %}
+            {% endif %}
 
-                    {{ auth_text.resend_button }}
+        </button>
 
-                {% endif %}
-
-            </button>
-
-        </form>
-
-    {% endif %}
+    </form>
 
     <!-- Change email -->
 

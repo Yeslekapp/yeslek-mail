@@ -297,6 +297,15 @@ class Config:
 
 
     # ---------------------------
+    # Authentication access
+    # ---------------------------
+
+    AUTH_ALLOWED_EMAIL = os.getenv(
+        "AUTH_ALLOWED_EMAIL",
+        "admin@yeslek.com",
+    ).strip().casefold()
+
+    # ---------------------------
     # OTP security
     # ---------------------------
 
@@ -668,6 +677,20 @@ def validate_config(
     if preview_only:
 
         return
+
+    # ---------------------------
+    # Authentication access validation
+    # ---------------------------
+
+    allowed_email = config.get(
+        "AUTH_ALLOWED_EMAIL"
+    )
+
+    if allowed_email != "admin@yeslek.com":
+
+        raise RuntimeError(
+            "Invalid AUTH_ALLOWED_EMAIL"
+        )
     # ---------------------------
     # Brevo OTP validation
     # ---------------------------

@@ -609,6 +609,9 @@ def otp():
             elif (
                 not user.is_active
                 or not user.is_email_verified
+                or not OTPService.is_allowed_email(
+                    user.email
+                )
             ):
 
                 _clear_pending()
@@ -779,10 +782,7 @@ def otp():
 
         resend_wait=_get_resend_wait(),
 
-        private_login=False,
-
     )
-
 
 # ---------------------------
 # Resend OTP

@@ -77,6 +77,40 @@ class OTPService:
             )
 
     # ---------------------------
+    # Allowed authentication email
+    # ---------------------------
+
+    @staticmethod
+    def is_allowed_email(
+        email: str,
+    ) -> bool:
+
+        if not isinstance(email, str):
+
+            return False
+
+        allowed_email = current_app.config.get(
+            "AUTH_ALLOWED_EMAIL",
+            "",
+        )
+
+        if not isinstance(allowed_email, str):
+
+            return False
+
+        if not allowed_email:
+
+            return False
+
+        return hmac.compare_digest(
+
+            email.strip().casefold().encode("utf-8"),
+
+            allowed_email.strip().casefold().encode("utf-8"),
+
+        )
+
+    # ---------------------------
     # HMAC signature
     # ---------------------------
 
@@ -294,7 +328,11 @@ class OTPService:
 
         ).scalar_one_or_none()
 
-        if user is None or not user.is_active:
+        if (
+            user is None
+            or not user.is_active
+            or not OTPService.is_allowed_email(user.email)
+        ):
 
             return None, None
 
@@ -613,6 +651,14 @@ class OTPService:
                 return dummy_challenge
 
             # ---------------------------
+            # Restrict authentication access
+            # ---------------------------
+
+            if not cls.is_allowed_email(email):
+
+                return dummy_challenge
+
+            # ---------------------------
             # Find and lock account
             # ---------------------------
 
@@ -651,7 +697,10 @@ class OTPService:
 
             user = users[0]
 
-            if not user.is_active:
+            if (
+                not user.is_active
+                or not cls.is_allowed_email(user.email)
+            ):
 
                 db.session.rollback()
 
@@ -700,6 +749,7 @@ class OTPService:
         except (
             SQLAlchemyError,
             RedisError,
+            RuntimeError,
             OTPUnavailable,
         ) as error:
 
