@@ -237,7 +237,13 @@ class OTPService:
 
         )
 
-        return int(count) <= int(limit)
+        if not isinstance(count, int):
+
+            raise OTPUnavailable(
+                "Invalid Redis rate limit response"
+            )
+
+        return count <= int(limit)
 
     # ---------------------------
     # IP request limit
@@ -384,15 +390,13 @@ class OTPService:
 
         if otp is None:
 
-            otp = LoginOTP(
+            otp = LoginOTP()
 
-                user_id=user.id,
+            otp.user_id = user.id
 
-                attempts=0,
+            otp.attempts = 0
 
-                attempt_window_started_at=now,
-
-            )
+            otp.attempt_window_started_at = now
 
             db.session.add(otp)
 
@@ -890,6 +894,7 @@ class OTPService:
         except (
             SQLAlchemyError,
             RedisError,
+            RuntimeError,
             OTPUnavailable,
         ) as error:
 

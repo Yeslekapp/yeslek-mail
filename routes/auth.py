@@ -402,6 +402,26 @@ def login():
 
         email = form.email.data
 
+        if not isinstance(email, str) or not email.strip():
+
+            flash(
+
+                translations["invalid_form"],
+
+                "error",
+
+            )
+
+            return redirect(
+
+                url_for("auth.login"),
+
+                code=303,
+
+            )
+
+        email = email.strip().casefold()
+
         # ---------------------------
         # Request OTP through Brevo
         # ---------------------------
@@ -566,6 +586,26 @@ def otp():
 
     if form.validate_on_submit():
 
+        code = form.code.data
+
+        if not isinstance(code, str):
+
+            flash(
+
+                translations["invalid_form"],
+
+                "error",
+
+            )
+
+            return redirect(
+
+                url_for("auth.otp"),
+
+                code=303,
+
+            )
+
         try:
 
             # ---------------------------
@@ -576,7 +616,7 @@ def otp():
 
                 challenge_id=challenge_id,
 
-                code=form.code.data,
+                code=code,
 
             )
 
