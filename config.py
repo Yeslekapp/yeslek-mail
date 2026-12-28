@@ -212,10 +212,10 @@ class Config:
     SESSION_COOKIE_PATH = "/"
 
     PERMANENT_SESSION_LIFETIME = timedelta(
-        hours=12,
+        days=1825,
     )
 
-    SESSION_REFRESH_EACH_REQUEST = False
+    SESSION_REFRESH_EACH_REQUEST = True
 
     # ---------------------------
     # CSRF protection
