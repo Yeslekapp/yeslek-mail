@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import os
@@ -6,7 +7,7 @@ from datetime import timedelta
 from typing import Any, Mapping
 
 from sqlalchemy.engine import URL
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import NullPool, QueuePool
 
 
 # ---------------------------
@@ -237,17 +238,67 @@ class Config:
 
     SQLALCHEMY_ECHO = False
 
-    SQLALCHEMY_ENGINE_OPTIONS = {
+    DB_POOL_SIZE = _env_int(
+        "DB_POOL_SIZE",
+        3,
+        minimum=1,
+    )
 
-        "poolclass": NullPool,
+    DB_MAX_OVERFLOW = _env_int(
+        "DB_MAX_OVERFLOW",
+        2,
+        minimum=0,
+    )
 
-        "connect_args": {
+    DB_POOL_TIMEOUT = _env_int(
+        "DB_POOL_TIMEOUT",
+        15,
+        minimum=1,
+    )
 
-            "connect_timeout": 5,
+    DB_POOL_RECYCLE = _env_int(
+        "DB_POOL_RECYCLE",
+        300,
+        minimum=1,
+    )
 
-        },
+    SQLALCHEMY_ENGINE_OPTIONS = (
 
-    }
+        {
+            "poolclass": NullPool,
+
+            "connect_args": {
+                "connect_timeout": 5,
+            },
+        }
+
+        if APP_ENV == "production"
+
+        else {
+
+            "poolclass": QueuePool,
+
+            "pool_size": DB_POOL_SIZE,
+
+            "max_overflow": DB_MAX_OVERFLOW,
+
+            "pool_timeout": DB_POOL_TIMEOUT,
+
+            "pool_recycle": DB_POOL_RECYCLE,
+
+            "pool_pre_ping": True,
+
+            "pool_use_lifo": True,
+
+            "pool_reset_on_return": "rollback",
+
+            "connect_args": {
+                "connect_timeout": 10,
+            },
+
+        }
+
+    )
 
     # ---------------------------
     # Redis
@@ -295,7 +346,6 @@ class Config:
         }
     )
 
-
     # ---------------------------
     # Authentication access
     # ---------------------------
@@ -334,6 +384,7 @@ class Config:
     OTP_MAX_REQUESTS_PER_EMAIL = 3
 
     OTP_MAX_REQUESTS_PER_IP = 10
+
     # ---------------------------
     # Brevo - Authentication OTP
     # ---------------------------
@@ -358,6 +409,7 @@ class Config:
         10,
         minimum=1,
     )
+
     # ---------------------------
     # SMTP / Postfix
     # ---------------------------
@@ -689,6 +741,7 @@ def validate_config(
         raise RuntimeError(
             "Invalid AUTH_PUBLIC_SIGNUP_ENABLED"
         )
+
     # ---------------------------
     # Brevo OTP validation
     # ---------------------------
@@ -718,6 +771,7 @@ def validate_config(
         raise RuntimeError(
             "Invalid BREVO_TIMEOUT_SECONDS"
         )
+
     # ---------------------------
     # Database validation
     # ---------------------------
