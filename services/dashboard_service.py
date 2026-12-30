@@ -292,6 +292,8 @@ class DashboardService:
 
             recent_emails=recent_emails,
 
+            quota=quota,
+
         )
 
     # ---------------------------
