@@ -80,6 +80,55 @@
             "statistics": "Statistiques",
             "settings": "Paramètres"
         },
+
+
+"quotas": {
+    "title": "Quotas d’envoi",
+    "description": "Consultez votre consommation et vos limites d’envoi.",
+    "daily": "Quota journalier",
+    "monthly": "Quota mensuel",
+    "remaining": "E-mails restants",
+    "disabled": "Envoi désactivé",
+    "reached": "Limite atteinte",
+    "warning": "Limite proche",
+    "disabled_message": "Les nouveaux envois sont actuellement désactivés pour votre compte.",
+    "reached_message": "Vous avez atteint une limite d’envoi. Attendez son renouvellement ou contactez-nous pour augmenter vos quotas.",
+    "warning_message": "Vous avez utilisé au moins 80 % de l’un de vos quotas. Vous pouvez nous contacter pour augmenter vos limites.",
+    "renewal": "Les quotas se renouvellent automatiquement à minuit UTC chaque jour et le premier jour de chaque mois.",
+    "unavailable": "Les informations relatives à vos quotas sont indisponibles."
+},
+"offers": {
+    "title": "Offres et tarifs",
+    "description": "Choisissez une offre adaptée à vos besoins d’envoi.",
+    "plans": {
+        "free": "Free",
+        "starter": "Starter",
+        "business": "Business"
+    },
+    "price_format": "{price} €",
+    "per_month": "/ mois",
+    "emails_per_month": "E-mails par mois",
+    "emails_per_day": "{count} e-mails par jour",
+    "features": [
+        "API d’envoi d’e-mails",
+        "Vérification des domaines",
+        "Statistiques d’envoi",
+        "Modèles d’e-mails"
+    ],
+    "free_offer": "Offre gratuite",
+    "whatsapp": "Contacter sur WhatsApp",
+    "contact_unavailable": "Contact indisponible",
+    "enterprise_title": "Besoin de plus de 100 000 e-mails ?",
+    "enterprise_description": "Contactez-nous pour obtenir une offre personnalisée adaptée à votre entreprise.",
+    "request_quote": "Demander un devis",
+    "activation_notice": "Les offres payantes sont activées manuellement après confirmation de votre demande et du paiement.",
+    "messages": {
+        "starter": "Bonjour Yeslek Mail, je souhaite souscrire à l’offre Starter de 50 000 e-mails par mois à 17 €.",
+        "business": "Bonjour Yeslek Mail, je souhaite souscrire à l’offre Business de 100 000 e-mails par mois à 35 €.",
+        "enterprise": "Bonjour Yeslek Mail, je souhaite obtenir un devis pour une offre Enterprise personnalisée."
+    }
+},
+
         "stats": {
             "sent": "E-mails envoyés",
             "delivered": "Délivrés",

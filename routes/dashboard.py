@@ -1,5 +1,5 @@
 from __future__ import annotations
-
+import os
 import json
 
 import uuid
@@ -44,6 +44,11 @@ from services.session_service import (
 
 from services.settings_service import (
     SettingsError,
+)
+
+
+from services.dashboard_offer_service import (
+    DashboardOfferService,
 )
 # ---------------------------
 # Blueprint
@@ -305,6 +310,57 @@ def _render_dashboard(
 
     )
 
+    # ---------------------------
+    # Commercial offers
+    # ---------------------------
+
+    configured_phone = (
+
+        current_app.config.get(
+            "YESLEK_MAIL_WHATSAPP_NUMBER"
+        )
+
+        or os.getenv(
+            "YESLEK_MAIL_WHATSAPP_NUMBER"
+        )
+
+    )
+
+    whatsapp_phone = (
+
+        configured_phone
+
+        if (
+            isinstance(configured_phone, str)
+            and not is_preview
+        )
+
+        else None
+
+    )
+
+    offer_text = translations["offers"]
+
+    offers = DashboardOfferService.get_offers(
+
+        phone=whatsapp_phone,
+
+        messages=offer_text["messages"],
+
+    )
+
+    enterprise_url = (
+        DashboardOfferService.contact_url(
+
+            whatsapp_phone,
+
+            offer_text["messages"][
+                "enterprise"
+            ],
+
+        )
+    )
+
     return render_template(
 
         "dashboard/index.html",
@@ -318,6 +374,17 @@ def _render_dashboard(
         metrics=metrics,
 
         activity_max=activity_max,
+
+        offers=offers,
+
+        enterprise_url=enterprise_url,
+
+        format_number=lambda value: (
+            _format_number(
+                value,
+                locale,
+            )
+        ),
 
         is_preview=is_preview,
 

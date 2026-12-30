@@ -26,9 +26,9 @@ class QuotaError(Exception):
 
 class QuotaService:
 
-    DEFAULT_DAILY_LIMIT = 100
+    DEFAULT_DAILY_LIMIT = 500
 
-    DEFAULT_MONTHLY_LIMIT = 3000
+    DEFAULT_MONTHLY_LIMIT = 10_000
 
     MAX_DAILY_LIMIT = 1_000_000
 

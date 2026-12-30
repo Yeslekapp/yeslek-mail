@@ -1,0 +1,240 @@
+<!-- ---------------------------
+     Customer sending quotas
+---------------------------- -->
+
+<section
+    class="dashboard-panel"
+    aria-labelledby="dashboard-quota-title"
+>
+
+    <div class="panel-header">
+
+        <h2
+            id="dashboard-quota-title"
+            class="panel-title"
+        >
+
+            {{ dashboard_text.quotas.title }}
+
+        </h2>
+
+        <p class="panel-description">
+
+            {{ dashboard_text.quotas.description }}
+
+        </p>
+
+    </div>
+
+    {% if snapshot.quota is not none %}
+
+        {% set quota = snapshot.quota %}
+
+        {% set quota_items = [
+
+            {
+                "key": "daily",
+                "label": dashboard_text.quotas.daily,
+                "limit": quota.daily_limit,
+                "used": quota.daily_used,
+                "remaining": quota.daily_remaining
+            },
+
+            {
+                "key": "monthly",
+                "label": dashboard_text.quotas.monthly,
+                "limit": quota.monthly_limit,
+                "used": quota.monthly_used,
+                "remaining": quota.monthly_remaining
+            }
+
+        ] %}
+
+        <div class="dashboard-quota-grid">
+
+            {% for item in quota_items %}
+
+                {% set disabled = item.limit == 0 %}
+
+                {% set reached = (
+                    item.limit > 0
+                    and item.used >= item.limit
+                ) %}
+
+                {% set warning = (
+                    item.limit > 0
+                    and item.used * 100 >= item.limit * 80
+                ) %}
+
+                {% set state = (
+                    "danger"
+                    if disabled or reached
+                    else "warning"
+                    if warning
+                    else "normal"
+                ) %}
+
+                {% set progress_max = [
+                    item.limit,
+                    1
+                ] | max %}
+
+                {% set progress_value = [
+                    item.used,
+                    progress_max
+                ] | min %}
+
+                <article class="dashboard-quota-card quota-{{ state }}">
+
+                    <div class="dashboard-quota-header">
+
+                        <h3 class="dashboard-quota-label">
+
+                            {{ item.label }}
+
+                        </h3>
+
+                        {% if disabled or reached %}
+
+                            <span class="dashboard-quota-status">
+
+                                {% if disabled %}
+
+                                    {{ dashboard_text.quotas.disabled }}
+
+                                {% else %}
+
+                                    {{ dashboard_text.quotas.reached }}
+
+                                {% endif %}
+
+                            </span>
+
+                        {% elif warning %}
+
+                            <span class="dashboard-quota-status">
+
+                                {{ dashboard_text.quotas.warning }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="dashboard-quota-value">
+
+                        <strong>
+
+                            {{ format_number(item.used) }}
+
+                        </strong>
+
+                        <span class="dashboard-quota-separator">
+
+                            /
+
+                        </span>
+
+                        <span class="dashboard-quota-limit">
+
+                            {{ format_number(item.limit) }}
+
+                        </span>
+
+                    </div>
+
+                    <progress
+                        class="dashboard-quota-progress"
+                        value="{{ progress_value }}"
+                        max="{{ progress_max }}"
+                        aria-label="{{ item.label }}"
+                    >
+
+                        {{ format_number(item.used) }}
+                        /
+                        {{ format_number(item.limit) }}
+
+                    </progress>
+
+                    <div class="dashboard-quota-footer">
+
+                        <span>
+
+                            {{ dashboard_text.quotas.remaining }}
+
+                        </span>
+
+                        <strong>
+
+                            {{ format_number(item.remaining) }}
+
+                        </strong>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Effective sending availability -->
+
+        {% if quota.daily_limit == 0
+            or quota.monthly_limit == 0 %}
+
+            <div
+                class="dashboard-quota-alert quota-alert-danger"
+                role="status"
+            >
+
+                {{ dashboard_text.quotas.disabled_message }}
+
+            </div>
+
+        {% elif quota.daily_remaining == 0
+            or quota.monthly_remaining == 0 %}
+
+            <div
+                class="dashboard-quota-alert quota-alert-danger"
+                role="status"
+            >
+
+                {{ dashboard_text.quotas.reached_message }}
+
+            </div>
+
+        {% elif quota.daily_used * 100 >= quota.daily_limit * 80
+            or quota.monthly_used * 100 >= quota.monthly_limit * 80 %}
+
+            <div
+                class="dashboard-quota-alert quota-alert-warning"
+                role="status"
+            >
+
+                {{ dashboard_text.quotas.warning_message }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- UTC renewal information -->
+
+        <p class="dashboard-quota-renewal">
+
+            {{ dashboard_text.quotas.renewal }}
+
+        </p>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            {{ dashboard_text.quotas.unavailable }}
+
+        </div>
+
+    {% endif %}
+
+</section>

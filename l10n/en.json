@@ -80,6 +80,54 @@
             "statistics": "Statistics",
             "settings": "Settings"
         },
+
+"quotas": {
+    "title": "Sending quotas",
+    "description": "View your email usage and sending limits.",
+    "daily": "Daily quota",
+    "monthly": "Monthly quota",
+    "remaining": "Remaining emails",
+    "disabled": "Sending disabled",
+    "reached": "Limit reached",
+    "warning": "Approaching limit",
+    "disabled_message": "New email submissions are currently disabled for your account.",
+    "reached_message": "You have reached a sending limit. Wait until it resets or contact us to increase your quotas.",
+    "warning_message": "You have used at least 80% of one of your quotas. Contact us to increase your limits.",
+    "renewal": "Quotas automatically reset at midnight UTC every day and on the first day of each month.",
+    "unavailable": "Your quota information is currently unavailable."
+},
+"offers": {
+    "title": "Plans and pricing",
+    "description": "Choose a plan that fits your email sending needs.",
+    "plans": {
+        "free": "Free",
+        "starter": "Starter",
+        "business": "Business"
+    },
+    "price_format": "€{price}",
+    "per_month": "/ month",
+    "emails_per_month": "Emails per month",
+    "emails_per_day": "{count} emails per day",
+    "features": [
+        "Email sending API",
+        "Domain verification",
+        "Email statistics",
+        "Email templates"
+    ],
+    "free_offer": "Free plan",
+    "whatsapp": "Contact on WhatsApp",
+    "contact_unavailable": "Contact unavailable",
+    "enterprise_title": "Need more than 100,000 emails?",
+    "enterprise_description": "Contact us for a custom plan tailored to your business.",
+    "request_quote": "Request a quote",
+    "activation_notice": "Paid plans are activated manually after your request and payment have been confirmed.",
+    "messages": {
+        "starter": "Hello Yeslek Mail, I would like to subscribe to the Starter plan with 50,000 emails per month for €17.",
+        "business": "Hello Yeslek Mail, I would like to subscribe to the Business plan with 100,000 emails per month for €35.",
+        "enterprise": "Hello Yeslek Mail, I would like to request a quote for a customized Enterprise plan."
+    }
+},
+
         "stats": {
             "sent": "Emails sent",
             "delivered": "Delivered",

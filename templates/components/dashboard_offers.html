@@ -1,0 +1,233 @@
+<!-- ---------------------------
+     Commercial offers
+---------------------------- -->
+
+<section
+    class="dashboard-panel dashboard-offers-panel"
+    id="sending-offers"
+    aria-labelledby="dashboard-offers-title"
+>
+
+    <div class="panel-header">
+
+        <h2
+            id="dashboard-offers-title"
+            class="panel-title"
+        >
+
+            {{ dashboard_text.offers.title }}
+
+        </h2>
+
+        <p class="panel-description">
+
+            {{ dashboard_text.offers.description }}
+
+        </p>
+
+    </div>
+
+    <div class="dashboard-offers-grid">
+
+        {% for offer in offers %}
+
+            <article
+                class="dashboard-offer-card{% if offer.key == 'starter' %} dashboard-offer-highlight{% endif %}"
+            >
+
+                <!-- Offer title -->
+
+                <div class="dashboard-offer-header">
+
+                    <h3 class="dashboard-offer-name">
+
+                        {{ dashboard_text.offers.plans[offer.key] }}
+
+                    </h3>
+
+                </div>
+
+                <!-- Monthly price -->
+
+                <div class="dashboard-offer-price">
+
+                    <strong>
+
+                        {{ dashboard_text.offers.price_format.format(
+                            price=format_number(offer.price_eur)
+                        ) }}
+
+                    </strong>
+
+                    <span>
+
+                        {{ dashboard_text.offers.per_month }}
+
+                    </span>
+
+                </div>
+
+                <!-- Monthly volume -->
+
+                <div class="dashboard-offer-volume">
+
+                    <strong>
+
+                        {{ format_number(offer.monthly_limit) }}
+
+                    </strong>
+
+                    <span>
+
+                        {{ dashboard_text.offers.emails_per_month }}
+
+                    </span>
+
+                </div>
+
+                <!-- Offer features -->
+
+                <ul class="dashboard-offer-features">
+
+                    <li>
+
+                        <span class="dashboard-offer-check" aria-hidden="true">
+
+                            ✓
+
+                        </span>
+
+                        <span>
+
+                            {{ dashboard_text.offers.emails_per_day.format(
+                                count=format_number(offer.daily_limit)
+                            ) }}
+
+                        </span>
+
+                    </li>
+
+                    {% for feature in dashboard_text.offers.features %}
+
+                        <li>
+
+                            <span
+                                class="dashboard-offer-check"
+                                aria-hidden="true"
+                            >
+
+                                ✓
+
+                            </span>
+
+                            <span>
+
+                                {{ feature }}
+
+                            </span>
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <!-- Offer action -->
+
+                <div class="dashboard-offer-action">
+
+                    {% if offer.key == "free" %}
+
+                        <span class="dashboard-offer-free">
+
+                            {{ dashboard_text.offers.free_offer }}
+
+                        </span>
+
+                    {% elif offer.contact_url %}
+
+                        <a
+                            href="{{ offer.contact_url }}"
+                            class="dashboard-whatsapp-button"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+
+                            <span>
+
+                                {{ dashboard_text.offers.whatsapp }}
+
+                            </span>
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="dashboard-offer-unavailable">
+
+                            {{ dashboard_text.offers.contact_unavailable }}
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Enterprise -->
+
+    <div class="dashboard-enterprise">
+
+        <div class="dashboard-enterprise-content">
+
+            <h3>
+
+                {{ dashboard_text.offers.enterprise_title }}
+
+            </h3>
+
+            <p>
+
+                {{ dashboard_text.offers.enterprise_description }}
+
+            </p>
+
+        </div>
+
+        {% if enterprise_url %}
+
+            <a
+                href="{{ enterprise_url }}"
+                class="dashboard-whatsapp-button"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+
+                {{ dashboard_text.offers.request_quote }}
+
+            </a>
+
+        {% else %}
+
+            <span class="dashboard-offer-unavailable">
+
+                {{ dashboard_text.offers.contact_unavailable }}
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <p class="dashboard-offer-note">
+
+        {{ dashboard_text.offers.activation_notice }}
+
+    </p>
+
+</section>

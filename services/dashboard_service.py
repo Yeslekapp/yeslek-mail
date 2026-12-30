@@ -18,6 +18,10 @@ from services.statistics_service import (
     StatisticsService,
 )
 
+
+from services.quota_service import (
+    QuotaService,
+)
 # ---------------------------
 # Dashboard statistics
 # ---------------------------
@@ -73,6 +77,10 @@ class DashboardEmail:
 # Dashboard snapshot
 # ---------------------------
 
+# ---------------------------
+# Dashboard snapshot
+# ---------------------------
+
 @dataclass(frozen=True)
 class DashboardSnapshot:
 
@@ -81,6 +89,8 @@ class DashboardSnapshot:
     activity: tuple[DashboardActivity, ...] = ()
 
     recent_emails: tuple[DashboardEmail, ...] = ()
+
+    quota: dict[str, int] | None = None
 
 
 # ---------------------------
@@ -263,6 +273,14 @@ class DashboardService:
         )
 
         # ---------------------------
+        # Load real customer quotas
+        # ---------------------------
+
+        quota = QuotaService.get_snapshot(
+            account_id
+        )
+
+        # ---------------------------
         # Dashboard snapshot
         # ---------------------------
 
@@ -319,7 +337,21 @@ class DashboardService:
             ),
 
             activity=activity,
+            quota=QuotaService.build_snapshot(
 
+                daily_limit=(
+                    QuotaService.DEFAULT_DAILY_LIMIT
+                ),
+
+                monthly_limit=(
+                    QuotaService.DEFAULT_MONTHLY_LIMIT
+                ),
+
+                daily_used=85,
+
+                monthly_used=850,
+
+            ),
             recent_emails=(
 
                 DashboardEmail(
