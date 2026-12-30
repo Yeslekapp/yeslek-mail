@@ -49,3 +49,23 @@ class UserSession(db.Model):
         db.DateTime(timezone=True),
         nullable=True,
     )
+
+    # ---------------------------
+    # Administrator MFA session
+    # ---------------------------
+
+    admin_mfa_verified_at = db.Column(
+
+        db.DateTime(timezone=True),
+
+        nullable=True,
+
+    )
+
+    admin_last_activity_at = db.Column(
+
+        db.DateTime(timezone=True),
+
+        nullable=True,
+
+    )

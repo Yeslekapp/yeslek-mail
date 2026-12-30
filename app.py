@@ -180,6 +180,16 @@ def register_blueprints(app: Flask) -> None:
 
     app.register_blueprint(auth_bp)
 
+    # ---------------------------
+    # Administrator blueprint
+    # ---------------------------
+
+    if not app.config["PREVIEW_ONLY"]:
+
+        from routes.admin import admin_bp
+
+        app.register_blueprint(admin_bp)
+
     if "auth.login" not in app.view_functions:
 
         raise RuntimeError(
@@ -429,6 +439,7 @@ def register_request_hooks(app: Flask) -> None:
                 "statistics.",
                 "statistics_api.",
                 "settings.",
+                "admin.",
             )
         ) or request.path.startswith("/api/"):
 
@@ -495,6 +506,18 @@ def create_app() -> Flask:
     app = Flask(__name__)
 
     app.config.from_object(Config)
+
+    # ---------------------------
+    # Administrator configuration
+    # ---------------------------
+
+    app.config["ADMIN_TOTP_KEY"] = os.environ.get(
+
+        "ADMIN_TOTP_KEY",
+
+        "",
+
+    )
 
     # ---------------------------
     # Development configuration

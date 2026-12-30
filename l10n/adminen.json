@@ -1,0 +1,143 @@
+{
+    "admin": {
+        "brand": "Yeslek Mail Admin",
+
+        "languages": {
+            "fr": "French",
+            "en": "English"
+        },
+
+        "menu": {
+            "navigation": "Administration navigation",
+            "open": "Open menu",
+            "close": "Close menu",
+            "dashboard": "Dashboard",
+            "users": "Users",
+            "audit": "Audit log",
+            "client_dashboard": "Customer dashboard",
+            "logout": "Sign out"
+        },
+
+        "roles": {
+            "user": "Customer",
+            "admin": "Administrator",
+            "super_admin": "Super administrator"
+        },
+
+        "statuses": {
+            "active": "Active",
+            "inactive": "Suspended",
+            "yes": "Yes",
+            "no": "No",
+            "configured": "Configured",
+            "not_configured": "Not configured"
+        },
+
+        "dashboard": {
+            "title": "Dashboard",
+            "description": "Monitor the overall activity of Yeslek Mail.",
+            "platform": "Platform overview",
+            "monthly_emails": "Emails this month",
+            "activity": "Sending activity",
+            "activity_description": "Emails accepted by SMTP over the last 7 days, in UTC."
+        },
+
+        "metrics": {
+            "users": "Registered users",
+            "active_users": "Active accounts",
+            "administrators": "Administrators",
+            "new_users": "New accounts this month",
+            "domains": "Registered domains",
+            "verified_domains": "DNS-ready domains",
+            "api_keys": "Registered API keys",
+            "emails_month": "Emails created this month",
+            "total_emails": "Total emails",
+            "emails_sent": "Accepted by SMTP",
+            "emails_delivered": "Confirmed deliveries",
+            "emails_failed": "Failures and bounces",
+            "emails_pending": "Queued or processing",
+            "emails_uncertain": "Uncertain deliveries"
+        },
+
+        "users": {
+            "title": "Users",
+            "description": "View and manage Yeslek Mail accounts.",
+            "search": "Search",
+            "search_placeholder": "Name or email address",
+            "role": "Role",
+            "status": "Status",
+            "all": "All",
+            "filter": "Filter",
+            "total": "Total results",
+            "id": "Identifier",
+            "name": "Full name",
+            "email": "Email address",
+            "created_at": "Created at",
+            "actions": "Actions",
+            "view": "View",
+            "empty": "No users found.",
+            "pagination": "User pagination",
+            "previous": "Previous",
+            "next": "Next",
+            "back": "Back to users"
+        },
+
+        "detail": {
+            "profile": "Account information",
+            "email_verified": "Email address verified",
+            "totp": "TOTP authentication",
+            "usage": "Service usage",
+            "manage_status": "Account management",
+            "status_description": "Changing the account status revokes existing sessions.",
+            "status_confirm": "Confirm the account status change?",
+            "suspend": "Suspend account",
+            "activate": "Reactivate account",
+            "manage_role": "Administrator permissions",
+            "role_description": "Changing the role revokes existing sessions. New administrators require TOTP provisioning through the secure terminal.",
+            "role_confirm": "Confirm the role change?",
+            "save": "Save",
+            "protected_account": "You do not have permission to modify this account."
+        },
+
+        "audit": {
+            "title": "Audit log",
+            "action": "Action",
+            "actor": "Administrator identifier",
+            "target": "Target account",
+            "date": "Date",
+            "before": "Previous value",
+            "after": "New value",
+            "empty": "No administrative actions recorded."
+        },
+
+        "actions": {
+            "mfa_verified": "TOTP authentication successful",
+            "mfa_failed": "TOTP authentication rejected",
+            "admin_logout": "Administrator signed out",
+            "user_activated": "Account reactivated",
+            "user_deactivated": "Account suspended",
+            "role_changed": "Role updated",
+            "admin_provisioned": "Administrator provisioned"
+        },
+
+        "mfa": {
+            "title": "Security verification",
+            "description": "Confirm your identity using your authenticator application.",
+            "code": "6-digit verification code",
+            "verify": "Verify and continue",
+            "hint": "The code changes every 30 seconds. Never share this code."
+        },
+
+        "messages": {
+            "operation_failed": "The operation failed. Please try again.",
+            "mfa_invalid": "The code is incorrect, expired or already used.",
+            "mfa_unavailable": "Security verification is temporarily unavailable.",
+            "mfa_not_configured": "Administrator authentication has not been configured. Contact the platform administrator.",
+            "mfa_rate_limited": "Too many attempts. Please wait before trying again.",
+            "status_updated": "The account status has been saved.",
+            "role_updated": "The account role has been saved.",
+            "invalid_role": "This role is not permitted.",
+            "account_not_ready": "The account must be active and have a verified email address."
+        }
+    }
+}

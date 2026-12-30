@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,13 @@ from services.dashboard_service import (
 )
 
 
+from services.session_service import (
+    SessionService,
+)
+
+from services.settings_service import (
+    SettingsError,
+)
 # ---------------------------
 # Blueprint
 # ---------------------------
@@ -526,6 +534,26 @@ def logout():
     # ---------------------------
     # Real logout
     # ---------------------------
+
+    if current_user.is_authenticated:
+
+        try:
+
+            SessionService.revoke_current(
+
+                uuid.UUID(
+                    current_user.get_id()
+                )
+
+            )
+
+        except SettingsError:
+
+            current_app.logger.warning(
+                "Session revocation failed during logout"
+            )
+
+            abort(503)
 
     logout_user()
 

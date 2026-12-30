@@ -1,0 +1,354 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}
+
+    {{ detail.user.full_name }}
+
+{% endblock %}
+
+{% block content %}
+
+    {% set user = detail.user %}
+
+    <a
+        href="{{ url_for('admin.users') }}"
+        class="admin-back"
+    >
+
+        <span aria-hidden="true">←</span>
+
+        {{ admin_text.users.back }}
+
+    </a>
+
+    <header class="admin-page-header">
+
+        <h1>{{ user.full_name }}</h1>
+
+        <p>{{ user.email }}</p>
+
+    </header>
+
+    <!-- Account profile -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.detail.profile }}</h2>
+
+        </div>
+
+        <dl class="admin-details">
+
+            <div>
+
+                <dt>{{ admin_text.users.id }}</dt>
+
+                <dd>{{ user.id }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ admin_text.users.role }}</dt>
+
+                <dd>{{ admin_text.roles[user.role] }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ admin_text.users.status }}</dt>
+
+                <dd>
+
+                    <span class="admin-badge {{ 'admin-badge-green' if user.is_active else 'admin-badge-red' }}">
+
+                        {{ admin_text.statuses["active" if user.is_active else "inactive"] }}
+
+                    </span>
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ admin_text.detail.email_verified }}</dt>
+
+                <dd>
+
+                    {{ admin_text.statuses["yes" if user.is_email_verified else "no"] }}
+
+                </dd>
+
+            </div>
+
+            <div>
+
+                <dt>{{ admin_text.users.created_at }}</dt>
+
+                <dd>{{ user.created_at.strftime("%d/%m/%Y %H:%M") }} UTC</dd>
+
+            </div>
+
+            {% if user.is_admin %}
+
+                <div>
+
+                    <dt>{{ admin_text.detail.totp }}</dt>
+
+                    <dd>
+
+                        {{ admin_text.statuses["configured" if user.admin_totp_secret else "not_configured"] }}
+
+                    </dd>
+
+                </div>
+
+            {% endif %}
+
+        </dl>
+
+    </section>
+
+    <!-- User usage statistics -->
+
+    <section class="admin-section">
+
+        <h2>{{ admin_text.detail.usage }}</h2>
+
+        <div class="admin-stats-grid">
+
+            {% for key in [
+                "domains",
+                "api_keys",
+                "total_emails",
+                "emails_sent",
+                "emails_delivered",
+                "emails_failed",
+                "emails_pending",
+                "emails_uncertain"
+            ] %}
+
+                {% set metric = {
+                    "label": admin_text.metrics[key],
+                    "value": detail.metrics[key]
+                } %}
+
+                {% include "components/admin/stat_card.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% if can_manage %}
+
+        <!-- Account status -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <h2>{{ admin_text.detail.manage_status }}</h2>
+
+                <p>{{ admin_text.detail.status_description }}</p>
+
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.update_status', user_id=user.id) }}"
+                data-confirm="{{ admin_text.detail.status_confirm }}"
+                data-submit-once
+            >
+
+                {{ status_form.hidden_tag() }}
+
+                <input
+                    type="hidden"
+                    name="status"
+                    value="{{ 'inactive' if user.is_active else 'active' }}"
+                >
+
+                <button
+                    class="{{ 'admin-button-danger' if user.is_active else 'admin-button' }}"
+                    type="submit"
+                >
+
+                    {{ admin_text.detail.suspend if user.is_active else admin_text.detail.activate }}
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Administrator role -->
+
+        {% if admin_actor.is_super_admin %}
+
+            <section class="admin-panel">
+
+                <div class="admin-panel-header">
+
+                    <h2>{{ admin_text.detail.manage_role }}</h2>
+
+                    <p>{{ admin_text.detail.role_description }}</p>
+
+                </div>
+
+                <form
+                    method="POST"
+                    class="admin-inline-form"
+                    action="{{ url_for('admin.update_role', user_id=user.id) }}"
+                    data-confirm="{{ admin_text.detail.role_confirm }}"
+                    data-submit-once
+                >
+
+                    {{ role_form.hidden_tag() }}
+
+                    <div class="admin-field">
+
+                        <label for="account-role">
+
+                            {{ admin_text.users.role }}
+
+                        </label>
+
+                        <select
+                            name="role"
+                            id="account-role"
+                            required
+                        >
+
+                            {% for value in ["user", "admin"] %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if user.role == value %}selected{% endif %}
+                                >
+
+                                    {{ admin_text.roles[value] }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="admin-button"
+                    >
+
+                        {{ admin_text.detail.save }}
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="admin-notice">
+
+            {{ admin_text.detail.protected_account }}
+
+        </div>
+
+    {% endif %}
+
+    <!-- Account audit -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.audit.title }}</h2>
+
+        </div>
+
+        {% if detail.audit %}
+
+            <div class="admin-table-scroll">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>{{ admin_text.audit.action }}</th>
+
+                            <th>{{ admin_text.audit.before }}</th>
+
+                            <th>{{ admin_text.audit.after }}</th>
+
+                            <th>{{ admin_text.audit.date }}</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for event in detail.audit %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ admin_text.actions.get(event.action, event.action) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ admin_text.roles.get(event.before_value, admin_text.statuses.get(event.before_value, "—")) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ admin_text.roles.get(event.after_value, admin_text.statuses.get(event.after_value, "—")) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ event.created_at.strftime("%d/%m/%Y %H:%M") }} UTC
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="admin-empty">
+
+                {{ admin_text.audit.empty }}
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

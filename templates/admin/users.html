@@ -1,0 +1,279 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}
+
+    {{ admin_text.users.title }}
+
+{% endblock %}
+
+{% block content %}
+
+    <header class="admin-page-header">
+
+        <h1>{{ admin_text.users.title }}</h1>
+
+        <p>{{ admin_text.users.description }}</p>
+
+    </header>
+
+    <section class="admin-panel">
+
+        <!-- Filters -->
+
+        <form
+            method="GET"
+            action="{{ url_for('admin.users') }}"
+            class="admin-filters"
+        >
+
+            <div class="admin-field">
+
+                <label for="q">
+
+                    {{ admin_text.users.search }}
+
+                </label>
+
+                <input
+                    type="search"
+                    name="q"
+                    id="q"
+                    value="{{ query }}"
+                    maxlength="120"
+                    placeholder="{{ admin_text.users.search_placeholder }}"
+                >
+
+            </div>
+
+            <div class="admin-field">
+
+                <label for="role">
+
+                    {{ admin_text.users.role }}
+
+                </label>
+
+                <select name="role" id="role">
+
+                    <option value="">
+
+                        {{ admin_text.users.all }}
+
+                    </option>
+
+                    {% for value in ["user", "admin", "super_admin"] %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if role == value %}selected{% endif %}
+                        >
+
+                            {{ admin_text.roles[value] }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="admin-field">
+
+                <label for="status">
+
+                    {{ admin_text.users.status }}
+
+                </label>
+
+                <select name="status" id="status">
+
+                    <option value="">
+
+                        {{ admin_text.users.all }}
+
+                    </option>
+
+                    {% for value in ["active", "inactive"] %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if status == value %}selected{% endif %}
+                        >
+
+                            {{ admin_text.statuses[value] }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button
+                type="submit"
+                class="admin-button"
+            >
+
+                {{ admin_text.users.filter }}
+
+            </button>
+
+        </form>
+
+        <p class="admin-muted">
+
+            {{ admin_text.users.total }} : {{ result.total }}
+
+        </p>
+
+        <!-- User list -->
+
+        {% if result.users %}
+
+            <div class="admin-table-scroll">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>{{ admin_text.users.name }}</th>
+
+                            <th>{{ admin_text.users.email }}</th>
+
+                            <th>{{ admin_text.users.role }}</th>
+
+                            <th>{{ admin_text.users.status }}</th>
+
+                            <th>{{ admin_text.users.created_at }}</th>
+
+                            <th>{{ admin_text.users.actions }}</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in result.users %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>{{ user.full_name }}</strong>
+
+                                </td>
+
+                                <td>{{ user.email }}</td>
+
+                                <td>
+
+                                    <span class="admin-badge {{ 'admin-badge-purple' if user.is_admin else 'admin-badge-neutral' }}">
+
+                                        {{ admin_text.roles[user.role] }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="admin-badge {{ 'admin-badge-green' if user.is_active else 'admin-badge-red' }}">
+
+                                        {{ admin_text.statuses["active" if user.is_active else "inactive"] }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {{ user.created_at.strftime("%d/%m/%Y") }}
+
+                                </td>
+
+                                <td>
+
+                                    <a
+                                        class="admin-button-secondary"
+                                        href="{{ url_for('admin.user_detail', user_id=user.id) }}"
+                                    >
+
+                                        {{ admin_text.users.view }}
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="admin-empty">
+
+                {{ admin_text.users.empty }}
+
+            </p>
+
+        {% endif %}
+
+        <!-- Pagination -->
+
+        {% if result.pages > 1 %}
+
+            <nav
+                class="admin-pagination"
+                aria-label="{{ admin_text.users.pagination }}"
+            >
+
+                {% if result.page > 1 %}
+
+                    <a
+                        class="admin-button-secondary"
+                        href="{{ url_for('admin.users', q=query, role=role, status=status, page=result.page - 1) }}"
+                    >
+
+                        {{ admin_text.users.previous }}
+
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    {{ result.page }} / {{ result.pages }}
+
+                </span>
+
+                {% if result.page < result.pages and result.page < 10000 %}
+
+                    <a
+                        class="admin-button-secondary"
+                        href="{{ url_for('admin.users', q=query, role=role, status=status, page=result.page + 1) }}"
+                    >
+
+                        {{ admin_text.users.next }}
+
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}
+
+    {{ admin_text.dashboard.title }}
+
+{% endblock %}
+
+{% block content %}
+
+    <header class="admin-page-header">
+
+        <h1>{{ admin_text.dashboard.title }}</h1>
+
+        <p>{{ admin_text.dashboard.description }}</p>
+
+    </header>
+
+    <!-- Global account statistics -->
+
+    <section class="admin-section">
+
+        <h2>{{ admin_text.dashboard.platform }}</h2>
+
+        <div class="admin-stats-grid">
+
+            {% for key in [
+                "users",
+                "active_users",
+                "administrators",
+                "new_users",
+                "domains",
+                "verified_domains",
+                "api_keys"
+            ] %}
+
+                {% set metric = {
+                    "label": admin_text.metrics[key],
+                    "value": dashboard.metrics[key]
+                } %}
+
+                {% include "components/admin/stat_card.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Email statistics -->
+
+    <section class="admin-section">
+
+        <h2>{{ admin_text.dashboard.monthly_emails }}</h2>
+
+        <div class="admin-stats-grid">
+
+            {% for key in [
+                "emails_month",
+                "emails_sent",
+                "emails_delivered",
+                "emails_failed",
+                "emails_pending",
+                "emails_uncertain"
+            ] %}
+
+                {% set metric = {
+                    "label": admin_text.metrics[key],
+                    "value": dashboard.metrics[key]
+                } %}
+
+                {% include "components/admin/stat_card.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Sending activity -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.dashboard.activity }}</h2>
+
+            <p>{{ admin_text.dashboard.activity_description }}</p>
+
+        </div>
+
+        <div class="admin-chart">
+
+            {% for item in dashboard.activity %}
+
+                <div class="admin-chart-item">
+
+                    <strong>{{ item.sent }}</strong>
+
+                    <meter
+                        min="0"
+                        max="{{ chart_max }}"
+                        value="{{ item.sent }}"
+                        aria-label="{{ item.label }}: {{ item.sent }}"
+                    >
+
+                        {{ item.sent }}
+
+                    </meter>
+
+                    <small>{{ item.label }}</small>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Security audit -->
+
+    <section class="admin-panel" id="audit">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.audit.title }}</h2>
+
+        </div>
+
+        {% if dashboard.audit %}
+
+            <div class="admin-table-scroll">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>{{ admin_text.audit.action }}</th>
+
+                            <th>{{ admin_text.audit.actor }}</th>
+
+                            <th>{{ admin_text.audit.target }}</th>
+
+                            <th>{{ admin_text.audit.date }}</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for event in dashboard.audit %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ admin_text.actions.get(event.action, event.action) }}
+
+                                </td>
+
+                                <td class="admin-identifier">
+
+                                    {{ event.actor_id }}
+
+                                </td>
+
+                                <td class="admin-identifier">
+
+                                    {% if event.target_id %}
+
+                                        <a
+                                            href="{{ url_for('admin.user_detail', user_id=event.target_id) }}"
+                                        >
+
+                                            {{ event.target_id }}
+
+                                        </a>
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {{ event.created_at.strftime("%d/%m/%Y %H:%M") }}
+                                    UTC
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="admin-empty">
+
+                {{ admin_text.audit.empty }}
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

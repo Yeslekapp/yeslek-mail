@@ -94,5 +94,11 @@ requests>=2.32.4,<3.0
 # ---------------------------
 # Production server
 # ---------------------------
+# ---------------------------
+# Administration security
+# ---------------------------
+
+pyotp>=2.9,<3.0
+cryptography>=44,<55
 
 gunicorn>=23.0,<24.0; platform_system != "Windows"

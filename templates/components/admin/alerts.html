@@ -1,0 +1,34 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        <div
+            class="admin-alerts"
+            aria-live="polite"
+        >
+
+            {% for category, message in messages %}
+
+                {% set alert_type = category if category in [
+                    "success",
+                    "error",
+                    "warning",
+                    "info"
+                ] else "info" %}
+
+                <div
+                    class="admin-alert admin-alert-{{ alert_type }}"
+                    role="{{ 'alert' if alert_type == 'error' else 'status' }}"
+                >
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+{% endwith %}

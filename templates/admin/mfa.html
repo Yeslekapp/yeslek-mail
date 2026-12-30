@@ -1,0 +1,102 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}
+
+    {{ admin_text.mfa.title }}
+
+{% endblock %}
+
+{% block content %}
+
+    <section class="admin-mfa-card">
+
+        <header class="admin-mfa-header">
+
+            <div
+                class="admin-security-icon"
+                aria-hidden="true"
+            >
+
+                ✓
+
+            </div>
+
+            <h1>{{ admin_text.mfa.title }}</h1>
+
+            <p>{{ admin_text.mfa.description }}</p>
+
+        </header>
+
+        {% if configured %}
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.mfa') }}"
+                data-submit-once
+            >
+
+                {{ form.hidden_tag() }}
+
+                <div class="admin-field">
+
+                    <label for="code">
+
+                        {{ admin_text.mfa.code }}
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        class="admin-mfa-code"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        minlength="6"
+                        required
+                        autofocus
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="admin-button admin-button-full"
+                >
+
+                    {{ admin_text.mfa.verify }}
+
+                </button>
+
+            </form>
+
+            <p class="admin-mfa-hint">
+
+                {{ admin_text.mfa.hint }}
+
+            </p>
+
+        {% else %}
+
+            <div class="admin-notice">
+
+                {{ admin_text.messages.mfa_not_configured }}
+
+            </div>
+
+        {% endif %}
+
+        <a
+            href="{{ url_for('dashboard.index') }}"
+            class="admin-back"
+        >
+
+            {{ admin_text.menu.client_dashboard }}
+
+        </a>
+
+    </section>
+
+{% endblock %}

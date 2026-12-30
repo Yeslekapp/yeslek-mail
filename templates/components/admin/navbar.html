@@ -1,0 +1,95 @@
+<header class="admin-navbar">
+
+    <div class="admin-brand-group">
+
+        {% if admin_authorized %}
+
+            <button
+                type="button"
+                class="admin-menu-toggle"
+                aria-label="{{ admin_text.menu.open }}"
+                aria-controls="admin-sidebar"
+                aria-expanded="false"
+                data-admin-menu
+            >
+                <span aria-hidden="true">☰</span>
+            </button>
+
+        {% endif %}
+
+        <a
+            href="{{ url_for('admin.index') }}"
+            class="admin-brand"
+        >
+
+            <span class="admin-brand-name">
+
+                {{ admin_text.brand }}
+
+            </span>
+
+        </a>
+
+    </div>
+
+    <div class="admin-navbar-actions">
+
+        <div class="admin-language">
+
+            {% for locale in ["fr", "en"] %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('admin.language', locale=locale) }}"
+                >
+
+                    {{ language_form.hidden_tag() }}
+
+                    <button
+                        type="submit"
+                        class="admin-language-button {{ 'is-current' if admin_locale == locale }}"
+                        aria-label="{{ admin_text.languages[locale] }}"
+                        {% if admin_locale == locale %}aria-current="true"{% endif %}
+                    >
+
+                        {{ locale | upper }}
+
+                    </button>
+
+                </form>
+
+            {% endfor %}
+
+        </div>
+
+        <div
+            class="admin-avatar"
+            title="{{ admin_actor.full_name }}"
+        >
+
+            {{ admin_actor.account_initial }}
+
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.logout') }}"
+            data-submit-once
+        >
+
+            {{ logout_form.hidden_tag() }}
+
+            <button
+                type="submit"
+                class="admin-button-secondary admin-logout"
+            >
+
+                {{ admin_text.menu.logout }}
+
+            </button>
+
+        </form>
+
+    </div>
+
+</header>

@@ -1,0 +1,15 @@
+<article class="admin-stat-card">
+
+    <span class="admin-stat-label">
+
+        {{ metric.label }}
+
+    </span>
+
+    <strong class="admin-stat-value">
+
+        {{ "{:,}".format(metric.value).replace(",", " " if admin_locale == "fr" else ",") }}
+
+    </strong>
+
+</article>

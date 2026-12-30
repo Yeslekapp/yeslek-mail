@@ -1,0 +1,90 @@
+<button
+    type="button"
+    class="admin-overlay"
+    aria-label="{{ admin_text.menu.close }}"
+    data-admin-overlay
+    hidden
+></button>
+
+<aside
+    class="admin-sidebar"
+    id="admin-sidebar"
+>
+
+    <div class="admin-sidebar-account">
+
+        <span class="admin-badge admin-badge-purple">
+
+            {{ admin_text.roles[admin_actor.role] }}
+
+        </span>
+
+        <strong>
+
+            {{ admin_actor.full_name }}
+
+        </strong>
+
+        <small>
+
+            {{ admin_actor.email }}
+
+        </small>
+
+    </div>
+
+    <nav aria-label="{{ admin_text.menu.navigation }}">
+
+        <a
+            href="{{ url_for('admin.index') }}"
+            class="admin-nav-link {{ 'is-active' if active_menu == 'dashboard' }}"
+            {% if active_menu == "dashboard" %}aria-current="page"{% endif %}
+        >
+
+            <span aria-hidden="true">▦</span>
+
+            {{ admin_text.menu.dashboard }}
+
+        </a>
+
+        <a
+            href="{{ url_for('admin.users') }}"
+            class="admin-nav-link {{ 'is-active' if active_menu == 'users' }}"
+            {% if active_menu == "users" %}aria-current="page"{% endif %}
+        >
+
+            <span aria-hidden="true">♙</span>
+
+            {{ admin_text.menu.users }}
+
+        </a>
+
+        <a
+            href="{{ url_for('admin.index') }}#audit"
+            class="admin-nav-link"
+        >
+
+            <span aria-hidden="true">≡</span>
+
+            {{ admin_text.menu.audit }}
+
+        </a>
+
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+
+        <a
+            href="{{ url_for('dashboard.index') }}"
+            class="admin-nav-link"
+        >
+
+            <span aria-hidden="true">←</span>
+
+            {{ admin_text.menu.client_dashboard }}
+
+        </a>
+
+    </div>
+
+</aside>

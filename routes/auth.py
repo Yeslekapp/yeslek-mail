@@ -381,7 +381,17 @@ def login():
     if current_user.is_authenticated:
 
         return redirect(
-            url_for("dashboard.index")
+
+            url_for(
+
+                "admin.index"
+
+                if current_user.is_admin
+
+                else "dashboard.index"
+
+            )
+
         )
 
     locale, translations = _get_translations()
@@ -518,7 +528,17 @@ def otp():
     if current_user.is_authenticated:
 
         return redirect(
-            url_for("dashboard.index")
+
+            url_for(
+
+                "admin.index"
+
+                if current_user.is_admin
+
+                else "dashboard.index"
+
+            )
+
         )
 
     locale, translations = _get_translations()
@@ -778,12 +798,20 @@ def otp():
                 )
 
                 # ---------------------------
-                # Redirect to dashboard
+                # Redirect to authorized dashboard
                 # ---------------------------
 
                 return redirect(
 
-                    url_for("dashboard.index"),
+                    url_for(
+
+                        "admin.index"
+
+                        if user.is_admin
+
+                        else "dashboard.index"
+
+                    ),
 
                     code=303,
 
@@ -840,7 +868,17 @@ def resend_otp():
     if current_user.is_authenticated:
 
         return redirect(
-            url_for("dashboard.index")
+
+            url_for(
+
+                "admin.index"
+
+                if current_user.is_admin
+
+                else "dashboard.index"
+
+            )
+
         )
 
     # ---------------------------

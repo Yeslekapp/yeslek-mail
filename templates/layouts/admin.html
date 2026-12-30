@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+
+<html lang="{{ admin_locale }}">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="theme-color" content="#2459df">
+
+    <title>
+
+        {% block title %}{% endblock %}
+        | {{ admin_text.brand }}
+
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin.css') }}"
+    >
+
+    {% block styles %}{% endblock %}
+
+</head>
+
+<body>
+
+    <div class="admin-layout {{ 'admin-locked' if not admin_authorized }}">
+
+        {% include "components/admin/navbar.html" %}
+
+        {% if admin_authorized %}
+
+            {% include "components/admin/sidebar.html" %}
+
+        {% endif %}
+
+        <main class="admin-main" id="admin-main">
+
+            {% include "components/admin/alerts.html" %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+    <script
+        src="{{ url_for('static', filename='js/admin.js') }}"
+        defer
+    ></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>
