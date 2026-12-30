@@ -75,8 +75,10 @@ instance/
 logs/
 *.log
 
-celerybeat-schedule
+celerybeat/
+celerybeat-schedule*
 celerybeat.pid
+*.pid
 
 
 # ---------------------------
@@ -99,7 +101,7 @@ service_account.json
 
 secrets/
 private/
-
+credentials/
 
 # ---------------------------
 # PostgreSQL

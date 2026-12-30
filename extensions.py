@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-
+import ssl
 from typing import Any
 
 from flask import Flask, current_app
@@ -205,23 +205,43 @@ def init_redis(app: Flask) -> Redis:
             "REDIS_URL is not configured"
         )
 
-    redis_client = Redis.from_url(
+    redis_options: dict[str, Any] = {
 
-        redis_url,
+        "decode_responses": True,
 
-        decode_responses=True,
-
-        socket_timeout=app.config.get(
+        "socket_timeout": app.config.get(
             "REDIS_SOCKET_TIMEOUT",
             3,
         ),
 
-        socket_connect_timeout=app.config.get(
+        "socket_connect_timeout": app.config.get(
             "REDIS_CONNECT_TIMEOUT",
             3,
         ),
 
-        health_check_interval=30,
+        "health_check_interval": 30,
+
+    }
+
+    # ---------------------------
+    # Secure Redis connection
+    # ---------------------------
+
+    if redis_url.startswith("rediss://"):
+
+        redis_options.update({
+
+            "ssl_cert_reqs": ssl.CERT_REQUIRED,
+
+            "ssl_check_hostname": True,
+
+        })
+
+    redis_client = Redis.from_url(
+
+        redis_url,
+
+        **redis_options,
 
     )
 

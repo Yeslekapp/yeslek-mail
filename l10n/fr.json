@@ -724,5 +724,14 @@
         "already_confirmed": "Une demande est déjà confirmée.",
         "request_cooldown": "Veuillez patienter 15 minutes entre deux demandes."
     }
+},
+
+"otp_email": {
+    "subject": "Yeslek Mail - Code de vérification",
+    "brand": "Yeslek Mail",
+    "verification_code": "Votre code de vérification est :",
+    "expiration": "Ce code expire dans {seconds} secondes.",
+    "security_notice": "Ne partagez ce code avec personne.",
+    "ignore_notice": "Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail."
 }
 }

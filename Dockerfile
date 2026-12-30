@@ -56,6 +56,15 @@ COPY --chown=yeslek:yeslek . .
 
 
 # ---------------------------
+# Celery Beat storage
+# ---------------------------
+
+RUN mkdir -p /app/celerybeat \
+    && chown yeslek:yeslek /app/celerybeat \
+    && chmod 750 /app/celerybeat
+
+
+# ---------------------------
 # Application user
 # ---------------------------
 

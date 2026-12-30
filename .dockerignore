@@ -71,7 +71,7 @@ service_account.json
 
 secrets/
 private/
-
+credentials/
 
 # ---------------------------
 # Runtime
@@ -79,8 +79,14 @@ private/
 
 instance/
 logs/
-*.log
+tmp/
 
+*.log
+*.pid
+*.sqlite
+*.sqlite3
+
+celerybeat/
 celerybeat-schedule*
 celerybeat.pid
 

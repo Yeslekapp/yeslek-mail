@@ -32,11 +32,10 @@ from models.user import User, utc_now
 
 from models.otp import LoginOTP
 
-from services.brevo_service import (
-    BrevoService,
-    BrevoDeliveryError,
+from services.yeslek_mail_service import (
+    YeslekMailService,
+    YeslekMailDeliveryError,
 )
-
 
 # ---------------------------
 # OTP service error
@@ -742,7 +741,7 @@ class OTPService:
             ) from None
 
     # ---------------------------
-    # Deliver OTP through Brevo
+    # Deliver OTP through Yeslek Mail
     # ---------------------------
 
     @classmethod
@@ -753,7 +752,7 @@ class OTPService:
 
         try:
 
-            BrevoService.send_login_otp(
+            YeslekMailService.send_login_otp(
 
                 recipient=issued.recipient,
 
@@ -765,7 +764,7 @@ class OTPService:
 
             )
 
-        except BrevoDeliveryError:
+        except YeslekMailDeliveryError as error:
 
             # ---------------------------
             # Revoke undelivered code
@@ -779,7 +778,13 @@ class OTPService:
 
             current_app.logger.warning(
 
-                "Login OTP delivery failed",
+            current_app.logger.warning(
+
+                "Login OTP delivery failed through Yeslek Mail: %s",
+
+                str(error),
+
+            )
 
             )
 

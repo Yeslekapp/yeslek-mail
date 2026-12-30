@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import ssl
 
 from datetime import timedelta
 from typing import Any, Mapping
@@ -334,7 +335,7 @@ class Config:
 
     RATELIMIT_IN_MEMORY_FALLBACK_ENABLED = False
 
-    RATELIMIT_STORAGE_OPTIONS = (
+    RATELIMIT_STORAGE_OPTIONS: dict[str, Any] = (
         {}
         if PREVIEW_ONLY
         else {
@@ -345,6 +346,20 @@ class Config:
 
         }
     )
+
+    if (
+        not PREVIEW_ONLY
+        and REDIS_URL
+        and REDIS_URL.startswith("rediss://")
+    ):
+
+        RATELIMIT_STORAGE_OPTIONS.update({
+
+            "ssl_cert_reqs": "required",
+
+            "ssl_check_hostname": True,
+
+        })
 
     # ---------------------------
     # Authentication access
@@ -386,30 +401,34 @@ class Config:
     OTP_MAX_REQUESTS_PER_IP = 10
 
     # ---------------------------
-    # Brevo - Authentication OTP
+    # Yeslek Mail - Authentication OTP
     # ---------------------------
 
-    BREVO_API_KEY = os.getenv(
-        "BREVO_API_KEY",
+    YESLEK_MAIL_API_URL = os.getenv(
+        "YESLEK_MAIL_API_URL",
+        "",
+    ).strip().rstrip("/")
+
+    YESLEK_MAIL_API_KEY = os.getenv(
+        "YESLEK_MAIL_API_KEY",
         "",
     ).strip()
 
-    BREVO_FROM_EMAIL = os.getenv(
-        "BREVO_FROM_EMAIL",
+    YESLEK_MAIL_FROM_EMAIL = os.getenv(
+        "YESLEK_MAIL_FROM_EMAIL",
         "",
     ).strip()
 
-    BREVO_FROM_NAME = os.getenv(
-        "BREVO_FROM_NAME",
+    YESLEK_MAIL_FROM_NAME = os.getenv(
+        "YESLEK_MAIL_FROM_NAME",
         "Yeslek Mail",
     ).strip()
 
-    BREVO_TIMEOUT_SECONDS = _env_int(
-        "BREVO_TIMEOUT_SECONDS",
-        10,
+    YESLEK_MAIL_TIMEOUT_SECONDS = _env_int(
+        "YESLEK_MAIL_TIMEOUT_SECONDS",
+        30,
         minimum=1,
     )
-
     # ---------------------------
     # SMTP / Postfix
     # ---------------------------
@@ -500,13 +519,63 @@ class Config:
 
         "broker_connection_retry_on_startup": True,
 
+        "broker_connection_retry": True,
+
+        "broker_connection_max_retries": None,
+
         "task_default_queue": "yeslek-mail",
 
         "worker_prefetch_multiplier": 1,
 
         "broker_connection_timeout": 5,
 
+        "broker_transport_options": {
+
+            "visibility_timeout": 3600,
+
+            "socket_connect_timeout": 5,
+
+            "socket_timeout": 10,
+
+            "health_check_interval": 30,
+
+        },
+
     }
+
+    # ---------------------------
+    # Celery broker TLS
+    # ---------------------------
+
+    if (
+        CELERY_BROKER_URL
+        and CELERY_BROKER_URL.startswith("rediss://")
+    ):
+
+        CELERY["broker_use_ssl"] = {
+
+            "ssl_cert_reqs": ssl.CERT_REQUIRED,
+
+            "ssl_check_hostname": True,
+
+        }
+
+    # ---------------------------
+    # Celery result backend TLS
+    # ---------------------------
+
+    if (
+        CELERY_RESULT_BACKEND
+        and CELERY_RESULT_BACKEND.startswith("rediss://")
+    ):
+
+        CELERY["redis_backend_use_ssl"] = {
+
+            "ssl_cert_reqs": ssl.CERT_REQUIRED,
+
+            "ssl_check_hostname": True,
+
+        }
 
     # ---------------------------
     # Reverse proxy
@@ -743,35 +812,93 @@ def validate_config(
         )
 
     # ---------------------------
-    # Brevo OTP validation
+    # Yeslek Mail API validation
     # ---------------------------
 
-    if not config.get("BREVO_API_KEY"):
+    from urllib.parse import urlsplit
+    from email_validator import (
+        validate_email,
+        EmailNotValidError,
+    )
+
+    api_url = config.get(
+        "YESLEK_MAIL_API_URL",
+        "",
+    )
+
+    parsed_url = urlsplit(api_url)
+
+    if (
+        parsed_url.scheme not in ("http", "https")
+        or not parsed_url.hostname
+        or parsed_url.username is not None
+        or parsed_url.password is not None
+        or parsed_url.query
+        or parsed_url.fragment
+    ):
 
         raise RuntimeError(
-            "BREVO_API_KEY is not configured"
+            "Invalid YESLEK_MAIL_API_URL"
         )
 
-    if not config.get("BREVO_FROM_EMAIL"):
+    if parsed_url.scheme != "https":
+
+        if (
+            app_env not in ("development", "testing")
+            or parsed_url.hostname not in (
+                "127.0.0.1",
+                "localhost",
+                "::1",
+            )
+        ):
+
+            raise RuntimeError(
+                "Yeslek Mail API requires HTTPS"
+            )
+
+    if not config.get("YESLEK_MAIL_API_KEY"):
 
         raise RuntimeError(
-            "BREVO_FROM_EMAIL is not configured"
+            "YESLEK_MAIL_API_KEY is not configured"
         )
 
-    if not config.get("BREVO_FROM_NAME"):
+    try:
+
+        validate_email(
+            config.get("YESLEK_MAIL_FROM_EMAIL", ""),
+            check_deliverability=False,
+            allow_smtputf8=False,
+        )
+
+    except EmailNotValidError:
 
         raise RuntimeError(
-            "BREVO_FROM_NAME is not configured"
+            "Invalid YESLEK_MAIL_FROM_EMAIL"
+        ) from None
+
+    sender_name = config.get(
+        "YESLEK_MAIL_FROM_NAME",
+        "",
+    )
+
+    if (
+        not sender_name
+        or len(sender_name) > 120
+        or "\r" in sender_name
+        or "\n" in sender_name
+    ):
+
+        raise RuntimeError(
+            "Invalid YESLEK_MAIL_FROM_NAME"
         )
 
     if not 1 <= config.get(
-        "BREVO_TIMEOUT_SECONDS", 0
+        "YESLEK_MAIL_TIMEOUT_SECONDS", 0
     ) <= 60:
 
         raise RuntimeError(
-            "Invalid BREVO_TIMEOUT_SECONDS"
+            "Invalid YESLEK_MAIL_TIMEOUT_SECONDS"
         )
-
     # ---------------------------
     # Database validation
     # ---------------------------
@@ -812,6 +939,19 @@ def validate_config(
 
         raise RuntimeError(
             "Invalid REDIS_URL"
+        )
+
+    # ---------------------------
+    # Production Redis security
+    # ---------------------------
+
+    if (
+        app_env == "production"
+        and not redis_url.startswith("rediss://")
+    ):
+
+        raise RuntimeError(
+            "Production Redis requires TLS"
         )
 
     # ---------------------------
@@ -865,3 +1005,73 @@ def validate_config(
         raise RuntimeError(
             "A supported Redis broker URL is required"
         )
+
+    # ---------------------------
+    # Production Celery security
+    # ---------------------------
+
+    result_backend = celery_config.get(
+        "result_backend"
+    )
+
+    if app_env == "production":
+
+        if not broker_url.startswith("rediss://"):
+
+            raise RuntimeError(
+                "Production Celery broker requires TLS"
+            )
+
+        if (
+            result_backend
+            and not result_backend.startswith("rediss://")
+        ):
+
+            raise RuntimeError(
+                "Production Celery backend requires TLS"
+            )
+
+    # ---------------------------
+    # Redis TLS URL protection
+    # ---------------------------
+
+    from urllib.parse import parse_qsl
+
+    for connection_url in (
+        redis_url,
+        broker_url,
+        result_backend,
+    ):
+
+        if not connection_url:
+
+            continue
+
+        if not connection_url.startswith("rediss://"):
+
+            continue
+
+        query_options = parse_qsl(
+            urlsplit(connection_url).query,
+            keep_blank_values=True,
+        )
+
+        for option, value in query_options:
+
+            if (
+                option.lower() == "ssl_cert_reqs"
+                and value.lower() != "required"
+            ):
+
+                raise RuntimeError(
+                    "Redis certificate verification is required"
+                )
+
+            if (
+                option.lower() == "ssl_check_hostname"
+                and value.lower() not in ("true", "1")
+            ):
+
+                raise RuntimeError(
+                    "Redis hostname verification is required"
+                )
