@@ -50,7 +50,9 @@
         "coming_soon": "Coming soon",
         "preview_badge": "Demo",
         "preview_notice": "Fictitious demonstration data.",
-        "data_unavailable": "Email statistics are not connected yet.",
+        "data_unavailable": "Email statistics are temporarily unavailable.",
+        "stats_period": "Last 30 days",
+        "recipient_unavailable": "Recipient unavailable",
         "activity_title": "Email activity",
         "activity_description": "Last 7 days",
         "recent_emails": "Recent emails",
@@ -86,9 +88,13 @@
         },
         "statuses": {
             "pending": "Pending",
+            "queued": "Queued",
+            "sending": "Sending",
             "sent": "Sent",
             "delivered": "Delivered",
             "failed": "Failed",
+            "bounced": "Bounced",
+            "uncertain": "Uncertain result",
             "unknown": "Unknown"
         }
     },
@@ -729,7 +735,7 @@
 },
 
 "otp_email": {
-    "subject": "Yeslek Mail - Verification code",
+    "subject": "Yeslek - Verification code",
     "brand": "Yeslek Mail",
     "verification_code": "Your verification code is:",
     "expiration": "This code expires in {seconds} seconds.",

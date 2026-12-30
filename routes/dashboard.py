@@ -27,6 +27,10 @@ from flask_wtf.csrf import validate_csrf
 
 from wtforms.validators import ValidationError
 
+from sqlalchemy.exc import SQLAlchemyError
+
+from extensions import db, limiter
+
 from services.dashboard_service import (
     DashboardService,
     DashboardSnapshot,
@@ -125,7 +129,7 @@ def _format_rate(
 
         return "—"
 
-    result = f"{value:.1f}"
+    result = f"{value:.2f}"
 
     if locale == "fr":
 
@@ -333,6 +337,7 @@ def _render_dashboard(
 @dashboard_bp.get("")
 @dashboard_bp.get("/")
 @login_required
+@limiter.limit("30 per minute")
 def index():
 
     if current_app.config.get(
@@ -362,11 +367,41 @@ def index():
         locale
     )
 
-    snapshot = DashboardService.get_snapshot(
+    # ---------------------------
+    # Load real dashboard data
+    # ---------------------------
 
-        user_id=user_id,
+    try:
 
-    )
+        snapshot = DashboardService.get_snapshot(
+
+            user_id=user_id,
+
+            weekdays=translations["weekdays"],
+
+            unavailable_recipient=translations[
+                "recipient_unavailable"
+            ],
+
+        )
+
+    except SQLAlchemyError:
+
+        db.session.rollback()
+
+        current_app.logger.error(
+            "Dashboard database operation failed"
+        )
+
+        abort(503)
+
+    except ValueError:
+
+        current_app.logger.error(
+            "Invalid dashboard parameters"
+        )
+
+        abort(500)
 
     return _render_dashboard(
 

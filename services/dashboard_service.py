@@ -1,6 +1,22 @@
+from __future__ import annotations
+
+import uuid
+
 from dataclasses import dataclass
+from datetime import date
 from typing import Optional, Sequence
 
+from repositories.email_repository import (
+    EmailRepository,
+)
+
+from repositories.statistics_repository import (
+    StatisticsRepository,
+)
+
+from services.statistics_service import (
+    StatisticsService,
+)
 
 # ---------------------------
 # Dashboard statistics
@@ -17,9 +33,16 @@ class DashboardStats:
     def delivery_rate(self) -> Optional[float]:
 
         if self.sent == 0:
+
             return None
 
-        return (self.delivered / self.sent) * 100
+        return round(
+
+            (self.delivered / self.sent) * 100,
+
+            2,
+
+        )
 
 
 # ---------------------------
@@ -66,17 +89,192 @@ class DashboardSnapshot:
 
 class DashboardService:
 
+    # ---------------------------
+    # Real dashboard snapshot
+    # ---------------------------
+
     @staticmethod
     def get_snapshot(
-        user_id: str | int,
+        user_id: str | uuid.UUID,
+        weekdays: Sequence[str],
+        unavailable_recipient: str,
     ) -> DashboardSnapshot:
 
-        if not user_id:
-            raise ValueError("User ID is required")
+        # ---------------------------
+        # Validate user ID
+        # ---------------------------
 
-        # PostgreSQL repository integration.
+        try:
 
-        return DashboardSnapshot()
+            account_id = uuid.UUID(
+                str(user_id)
+            )
+
+        except (
+            ValueError,
+            TypeError,
+            AttributeError,
+        ) as error:
+
+            raise ValueError(
+                "Invalid user ID"
+            ) from error
+
+        if len(weekdays) != 7:
+
+            raise ValueError(
+                "Invalid weekday translations"
+            )
+
+        # ---------------------------
+        # Statistics: last 30 days
+        # ---------------------------
+
+        stats_period = (
+            StatisticsService.resolve_period(
+                period="30days",
+            )
+        )
+
+        counts = StatisticsRepository.metrics(
+
+            account_id,
+
+            stats_period.start,
+
+            stats_period.end,
+
+        )
+
+        metrics = (
+            StatisticsService.calculate_metrics(
+                counts
+            )
+        )
+
+        stats = DashboardStats(
+
+            sent=metrics["sent"],
+
+            delivered=metrics["delivered"],
+
+            failed=metrics["failed"],
+
+        )
+
+        # ---------------------------
+        # Activity: last 7 days
+        # ---------------------------
+
+        activity_period = (
+            StatisticsService.resolve_period(
+                period="7days",
+            )
+        )
+
+        activity_rows = (
+            StatisticsRepository.activity(
+
+                account_id,
+
+                activity_period.start,
+
+                activity_period.end,
+
+                interval="day",
+
+            )
+        )
+
+        activity_data = (
+            StatisticsService.build_activity(
+
+                activity_period,
+
+                activity_rows,
+
+            )
+        )
+
+        activity = tuple(
+
+            DashboardActivity(
+
+                label=weekdays[
+                    date.fromisoformat(
+                        item["date"]
+                    ).weekday()
+                ],
+
+                sent=item["sent"],
+
+            )
+
+            for item in activity_data
+
+        )
+
+        # ---------------------------
+        # Recent emails
+        # ---------------------------
+
+        messages = EmailRepository.list_by_user(
+
+            user_id=account_id,
+
+            limit=5,
+
+            offset=0,
+
+        )
+
+        recent_emails = tuple(
+
+            DashboardEmail(
+
+                recipient=(
+
+                    ", ".join(
+                        message.recipients or []
+                    )
+
+                    or unavailable_recipient
+
+                ),
+
+                status=message.status,
+
+                subject=message.subject or "",
+
+                sent_at=(
+
+                    message.sent_at.isoformat()
+
+                    if message.sent_at
+
+                    else ""
+
+                ),
+
+            )
+
+            for message in messages
+
+        )
+
+        # ---------------------------
+        # Dashboard snapshot
+        # ---------------------------
+
+        return DashboardSnapshot(
+
+            stats=stats,
+
+            activity=activity,
+
+            recent_emails=recent_emails,
+
+        )
 
     # ---------------------------
     # Development preview

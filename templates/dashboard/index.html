@@ -22,6 +22,8 @@
 
             {{ dashboard_text.description }}
 
+            · {{ dashboard_text.stats_period }}
+
         </p>
 
     </section>
@@ -192,11 +194,22 @@
                 {% for email in snapshot.recent_emails %}
 
                     {% set status = email.status if email.status in [
+                        "queued",
+                        "sending",
                         "delivered",
                         "sent",
                         "pending",
-                        "failed"
+                        "failed",
+                        "bounced",
+                        "uncertain"
                     ] else "unknown" %}
+
+                    {% set badge_status = {
+                        "queued": "pending",
+                        "sending": "pending",
+                        "bounced": "failed",
+                        "uncertain": "unknown"
+                    }.get(status, status) %}
 
                     <div class="recent-email-row">
 
@@ -206,7 +219,7 @@
 
                         </span>
 
-                        <span class="status-badge status-{{ status }}">
+                        <span class="status-badge status-{{ badge_status }}">
 
                             {{ dashboard_text.statuses[status] }}
 
