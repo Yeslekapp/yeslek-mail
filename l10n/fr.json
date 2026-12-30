@@ -267,7 +267,10 @@
             "delivered": "Délivré",
             "failed": "Échec",
             "bounced": "Retourné",
-            "uncertain": "Résultat incertain"
+            "uncertain": "Résultat incertain",
+            "quota_daily_exceeded": "Votre limite journalière d’envoi est atteinte.",
+            "quota_monthly_exceeded": "Votre limite mensuelle d’envoi est atteinte.",
+            "invalid_quota": "Impossible de vérifier votre quota d’envoi."
         },
         "errors": {
             "sender_required": "Veuillez saisir une adresse d'expédition.",

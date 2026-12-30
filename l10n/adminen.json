@@ -15,7 +15,8 @@
             "users": "Users",
             "audit": "Audit log",
             "client_dashboard": "Customer dashboard",
-            "logout": "Sign out"
+            "logout": "Sign out",
+            "quotas": "Quotas"
         },
 
         "roles": {
@@ -117,7 +118,8 @@
             "user_activated": "Account reactivated",
             "user_deactivated": "Account suspended",
             "role_changed": "Role updated",
-            "admin_provisioned": "Administrator provisioned"
+            "admin_provisioned": "Administrator provisioned",
+            "quota_updated": "Quota update"
         },
 
         "mfa": {
@@ -137,7 +139,32 @@
             "status_updated": "The account status has been saved.",
             "role_updated": "The account role has been saved.",
             "invalid_role": "This role is not permitted.",
-            "account_not_ready": "The account must be active and have a verified email address."
-        }
+            "account_not_ready": "The account must be active and have a verified email address.",
+            "quota_updated": "Quotas have been updated successfully.",
+            "invalid_quota": "Invalid sending limits."
+        },
+
+"quotas": {
+    "title": "Sending quotas",
+    "description": "Manage daily and monthly sending limits for users.",
+    "daily": "Today",
+    "monthly": "This month",
+    "remaining": "Remaining",
+    "period_notice": "Usage counters automatically reset according to UTC periods.",
+    "daily_limit": "Daily limit",
+    "monthly_limit": "Monthly limit",
+    "confirm": "Confirm quota update",
+    "limit_notice": "A limit of zero disables new email submissions.",
+    "save": "Save quotas"
+},
+"resources": {
+    "domains_description": "Domains registered by this user",
+    "dns_ready": "DNS verified",
+    "dns_pending": "Verification pending",
+    "no_domains": "No registered domains",
+    "api_description": "API keys registered by this user",
+    "no_api_keys": "No registered API keys",
+    "list_limit": "Display limited to the first 50 results."
+}
     }
 }

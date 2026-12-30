@@ -27,7 +27,10 @@ from models.email_message import EmailMessage
 from repositories.email_repository import EmailRepository
 
 from services.attachment_service import PreparedAttachment
-
+from services.quota_service import (
+    QuotaService,
+    QuotaError,
+)
 
 # ---------------------------
 # Email send error
@@ -355,9 +358,17 @@ class EmailSendService:
             # Serialize message creation per user.
 
             user = db.session.scalar(
+
                 select(User)
+
                 .where(User.id == user_id)
+
                 .with_for_update()
+
+                .execution_options(
+                    populate_existing=True
+                )
+
             )
 
             if (
@@ -429,6 +440,36 @@ class EmailSendService:
                 raise EmailSendError(
                     "sender_not_authorized"
                 )
+
+            # ---------------------------
+            # Reserve email quota
+            # ---------------------------
+
+            recipient_count = (
+
+                len(normalized["recipients"])
+
+                + len(normalized["cc"])
+
+                + len(normalized["bcc"])
+
+            )
+
+            try:
+
+                QuotaService.reserve_locked(
+
+                    user_id=user_id,
+
+                    amount=recipient_count,
+
+                )
+
+            except QuotaError as exc:
+
+                raise EmailSendError(
+                    str(exc)
+                ) from None
 
             message_uuid = uuid.uuid4()
 

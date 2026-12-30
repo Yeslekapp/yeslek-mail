@@ -24,7 +24,10 @@ from services.admin_audit_service import (
     AdminAuditService,
 )
 
-
+from services.quota_service import (
+    QuotaService,
+    QuotaError,
+)
 # ---------------------------
 # Administrator service error
 # ---------------------------
@@ -46,6 +49,138 @@ class AdminService:
         "super_admin",
     )
 
+
+    # ---------------------------
+    # Quota management permission
+    # ---------------------------
+
+    @staticmethod
+    def can_manage_quota(
+        actor: User,
+        target: User,
+    ) -> bool:
+
+        if not (
+
+            actor.is_active
+
+            and actor.is_email_verified
+
+            and actor.is_super_admin
+
+        ):
+
+            return False
+
+        if (
+            target.is_super_admin
+            and actor.id != target.id
+        ):
+
+            return False
+
+        return True
+
+    # ---------------------------
+    # Update individual email quota
+    # ---------------------------
+
+    @classmethod
+    def set_quota(
+        cls,
+        *,
+        actor: User,
+        user_id: uuid.UUID,
+        daily_limit: int,
+        monthly_limit: int,
+    ) -> None:
+
+        if not actor.is_super_admin:
+
+            abort(403)
+
+        target = AdminRepository.get_user(
+
+            user_id,
+
+            for_update=True,
+
+        )
+
+        if target is None:
+
+            abort(404)
+
+        if not cls.can_manage_quota(
+            actor,
+            target,
+        ):
+
+            abort(403)
+
+        try:
+
+            QuotaService.validate_limits(
+
+                daily_limit,
+
+                monthly_limit,
+
+            )
+
+        except QuotaError as exc:
+
+            raise AdminError(
+                str(exc)
+            ) from None
+
+        previous_daily, previous_monthly = (
+            QuotaService.get_limits(
+                target.id
+            )
+        )
+
+        if (
+
+            previous_daily == daily_limit
+
+            and previous_monthly == monthly_limit
+
+        ):
+
+            return
+
+        QuotaService.update_limits_locked(
+
+            user_id=target.id,
+
+            daily_limit=daily_limit,
+
+            monthly_limit=monthly_limit,
+
+        )
+
+        AdminAuditService.record(
+
+            actor_id=actor.id,
+
+            target_id=target.id,
+
+            action="quota_updated",
+
+            before_value=(
+
+                f"{previous_daily}/{previous_monthly}"
+
+            ),
+
+            after_value=(
+
+                f"{daily_limit}/{monthly_limit}"
+
+            ),
+
+        )
     # ---------------------------
     # Dashboard
     # ---------------------------
@@ -137,6 +272,10 @@ class AdminService:
 
             "users": users,
 
+            "quotas": QuotaService.snapshots(
+                [user.id for user in users]
+            ),
+
             "total": total,
 
             "page": page,
@@ -172,6 +311,14 @@ class AdminService:
         return {
 
             "user": user,
+
+            "quota": QuotaService.get_snapshot(
+                user_id
+            ),
+
+            "resources": AdminRepository.user_resources(
+                user_id
+            ),
 
             "metrics": (
                 AdminRepository.user_metrics(

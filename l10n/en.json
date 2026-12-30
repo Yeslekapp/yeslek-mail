@@ -267,7 +267,10 @@
             "delivered": "Delivered",
             "failed": "Failed",
             "bounced": "Bounced",
-            "uncertain": "Uncertain result"
+            "uncertain": "Uncertain result",
+            "quota_daily_exceeded": "Your daily sending limit has been reached.",
+            "quota_monthly_exceeded": "Your monthly sending limit has been reached.",
+            "invalid_quota": "Unable to verify your sending quota."
         },
         "errors": {
             "sender_required": "Please enter a sender address.",

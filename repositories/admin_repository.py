@@ -30,7 +30,72 @@ class AdminRepository:
         "bounced",
         "uncertain",
     )
+    # ---------------------------
+    # Individual user resources
+    # ---------------------------
 
+    @staticmethod
+    def user_resources(
+        user_id: uuid.UUID,
+    ) -> dict:
+
+        domains = list(
+
+            db.session.scalars(
+
+                select(Domain)
+
+                .where(
+                    Domain.user_id == user_id
+                )
+
+                .order_by(
+                    Domain.name.asc()
+                )
+
+                .limit(50)
+
+            ).all()
+
+        )
+
+        api_key_names = list(
+
+            db.session.scalars(
+
+                select(APIKey.name)
+
+                .where(
+                    APIKey.user_id == user_id
+                )
+
+                .order_by(
+                    APIKey.name.asc()
+                )
+
+                .limit(50)
+
+            ).all()
+
+        )
+
+        return {
+
+            "domains": [
+
+                {
+                    "name": domain.name,
+
+                    "dns_ready": domain.dns_ready,
+                }
+
+                for domain in domains
+
+            ],
+
+            "api_keys": api_key_names,
+
+        }
     # ---------------------------
     # Retrieve user
     # ---------------------------

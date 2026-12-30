@@ -144,7 +144,240 @@
         </div>
 
     </section>
+    <!-- Email quotas -->
 
+    <section class="admin-panel" id="quota">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.quotas.title }}</h2>
+
+            <p>{{ admin_text.quotas.period_notice }}</p>
+
+        </div>
+
+        <div class="admin-quota-grid">
+
+            <article class="admin-quota-card">
+
+                <span>{{ admin_text.quotas.daily }}</span>
+
+                <strong>
+
+                    {{ detail.quota.daily_used }} / {{ detail.quota.daily_limit }}
+
+                </strong>
+
+                <progress
+                    value="{{ [detail.quota.daily_used, detail.quota.daily_limit] | min }}"
+                    max="{{ [detail.quota.daily_limit, 1] | max }}"
+                    aria-label="{{ admin_text.quotas.daily }}"
+                ></progress>
+
+                <small>
+
+                    {{ admin_text.quotas.remaining }} : {{ detail.quota.daily_remaining }}
+
+                </small>
+
+            </article>
+
+            <article class="admin-quota-card">
+
+                <span>{{ admin_text.quotas.monthly }}</span>
+
+                <strong>
+
+                    {{ detail.quota.monthly_used }} / {{ detail.quota.monthly_limit }}
+
+                </strong>
+
+                <progress
+                    value="{{ [detail.quota.monthly_used, detail.quota.monthly_limit] | min }}"
+                    max="{{ [detail.quota.monthly_limit, 1] | max }}"
+                    aria-label="{{ admin_text.quotas.monthly }}"
+                ></progress>
+
+                <small>
+
+                    {{ admin_text.quotas.remaining }} : {{ detail.quota.monthly_remaining }}
+
+                </small>
+
+            </article>
+
+        </div>
+
+        {% if can_manage_quota %}
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.update_quota', user_id=user.id) }}"
+                class="admin-quota-form"
+                data-confirm="{{ admin_text.quotas.confirm }}"
+                data-submit-once
+            >
+
+                {{ quota_form.hidden_tag() }}
+
+                <div class="admin-field">
+
+                    <label for="daily_limit">
+
+                        {{ admin_text.quotas.daily_limit }}
+
+                    </label>
+
+                    <input
+                        type="number"
+                        id="daily_limit"
+                        name="daily_limit"
+                        min="0"
+                        max="1000000"
+                        step="1"
+                        value="{{ detail.quota.daily_limit }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="monthly_limit">
+
+                        {{ admin_text.quotas.monthly_limit }}
+
+                    </label>
+
+                    <input
+                        type="number"
+                        id="monthly_limit"
+                        name="monthly_limit"
+                        min="0"
+                        max="30000000"
+                        step="1"
+                        value="{{ detail.quota.monthly_limit }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="admin-notice">
+
+                    {{ admin_text.quotas.limit_notice }}
+
+                </div>
+
+                <div>
+
+                    <button
+                        type="submit"
+                        class="admin-button"
+                    >
+
+                        {{ admin_text.quotas.save }}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+    <!-- User domains -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.metrics.domains }}</h2>
+
+            <p>{{ admin_text.resources.domains_description }}</p>
+
+        </div>
+
+        {% if detail.resources.domains %}
+
+            <div class="admin-resource-list">
+
+                {% for domain in detail.resources.domains %}
+
+                    <div class="admin-resource-row">
+
+                        <strong>{{ domain.name }}</strong>
+
+                        <span class="admin-badge {{ 'admin-badge-green' if domain.dns_ready else 'admin-badge-neutral' }}">
+
+                            {{ admin_text.resources.dns_ready if domain.dns_ready else admin_text.resources.dns_pending }}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="admin-empty">
+
+                {{ admin_text.resources.no_domains }}
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- User API keys -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <h2>{{ admin_text.metrics.api_keys }}</h2>
+
+            <p>{{ admin_text.resources.api_description }}</p>
+
+        </div>
+
+        {% if detail.resources.api_keys %}
+
+            <div class="admin-resource-list">
+
+                {% for name in detail.resources.api_keys %}
+
+                    <div class="admin-resource-row">
+
+                        <strong>{{ name }}</strong>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="admin-empty">
+
+                {{ admin_text.resources.no_api_keys }}
+
+            </p>
+
+        {% endif %}
+
+        <small class="admin-muted">
+
+            {{ admin_text.resources.list_limit }}
+
+        </small>
+
+    </section>
     {% if can_manage %}
 
         <!-- Account status -->
@@ -313,13 +546,29 @@
 
                                 <td>
 
-                                    {{ admin_text.roles.get(event.before_value, admin_text.statuses.get(event.before_value, "—")) }}
+                                    {% if event.action == "quota_updated" %}
+
+                                        {{ event.before_value }}
+
+                                    {% else %}
+
+                                        {{ admin_text.roles.get(event.before_value, admin_text.statuses.get(event.before_value, "—")) }}
+
+                                    {% endif %}
 
                                 </td>
 
                                 <td>
 
-                                    {{ admin_text.roles.get(event.after_value, admin_text.statuses.get(event.after_value, "—")) }}
+                                    {% if event.action == "quota_updated" %}
+
+                                        {{ event.after_value }}
+
+                                    {% else %}
+
+                                        {{ admin_text.roles.get(event.after_value, admin_text.statuses.get(event.after_value, "—")) }}
+
+                                    {% endif %}
 
                                 </td>
 

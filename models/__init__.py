@@ -17,6 +17,10 @@ from models.user_settings import UserSettings
 from models.user_session import UserSession
 from models.security_event import SecurityEvent
 from models.admin_audit_log import AdminAuditLog
+from models.email_quota import (
+    EmailQuota,
+    EmailQuotaUsage,
+)
 from models.account_deletion_request import (
     AccountDeletionRequest,
 )
@@ -37,5 +41,7 @@ __all__ = [
     "UserSession",
     "SecurityEvent",
     "AdminAuditLog",
+    "EmailQuota",
+    "EmailQuotaUsage",
     "AccountDeletionRequest",
 ]

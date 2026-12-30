@@ -28,6 +28,7 @@ class AdminAuditService:
         "role_changed",
 
         "admin_provisioned",
+        "quota_updated",
 
     }
 

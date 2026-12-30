@@ -141,6 +141,10 @@ def send():
 
             "idempotency_conflict": 409,
 
+            "quota_daily_exceeded": 429,
+
+            "quota_monthly_exceeded": 429,
+
             "operation_failed": 503,
 
         }

@@ -150,6 +150,8 @@
 
                             <th>{{ admin_text.users.created_at }}</th>
 
+                            <th>{{ admin_text.quotas.monthly }}</th>
+
                             <th>{{ admin_text.users.actions }}</th>
 
                         </tr>
@@ -193,6 +195,28 @@
                                 <td>
 
                                     {{ user.created_at.strftime("%d/%m/%Y") }}
+
+                                </td>
+
+                                <td>
+
+                                    {% set quota = result.quotas[user.id] %}
+
+                                    <div class="admin-quota-usage">
+
+                                        <strong>
+
+                                            {{ quota.monthly_used }} / {{ quota.monthly_limit }}
+
+                                        </strong>
+
+                                        <progress
+                                            value="{{ [quota.monthly_used, quota.monthly_limit] | min }}"
+                                            max="{{ [quota.monthly_limit, 1] | max }}"
+                                            aria-label="{{ admin_text.quotas.monthly }}"
+                                        ></progress>
+
+                                    </div>
 
                                 </td>
 

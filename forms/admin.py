@@ -5,6 +5,7 @@ from flask_wtf import FlaskForm
 from wtforms import (
     StringField,
     SelectField,
+    IntegerField,
 )
 
 from wtforms.validators import (
@@ -13,7 +14,12 @@ from wtforms.validators import (
     Regexp,
 )
 
-
+from wtforms.validators import (
+    InputRequired,
+    Length,
+    Regexp,
+    NumberRange,
+)
 # ---------------------------
 # Administrator MFA form
 # ---------------------------
@@ -93,3 +99,40 @@ class AdminRoleForm(FlaskForm):
 class AdminActionForm(FlaskForm):
 
     pass
+
+
+# ---------------------------
+# Administrator quota form
+# ---------------------------
+
+class AdminQuotaForm(FlaskForm):
+
+    daily_limit = IntegerField(
+
+        validators=[
+
+            InputRequired(),
+
+            NumberRange(
+                min=0,
+                max=1_000_000,
+            ),
+
+        ],
+
+    )
+
+    monthly_limit = IntegerField(
+
+        validators=[
+
+            InputRequired(),
+
+            NumberRange(
+                min=0,
+                max=30_000_000,
+            ),
+
+        ],
+
+    )

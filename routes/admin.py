@@ -36,6 +36,7 @@ from forms.admin import (
     AdminMFAForm,
     AdminRoleForm,
     AdminStatusForm,
+    AdminQuotaForm,
 )
 
 from models.user import User, utc_now
@@ -412,6 +413,26 @@ def user_detail(
             role=target.role
         ),
 
+        can_manage_quota=AdminService.can_manage_quota(
+
+            g.admin_actor,
+
+            target,
+
+        ),
+
+        quota_form=AdminQuotaForm(
+
+            daily_limit=detail["quota"][
+                "daily_limit"
+            ],
+
+            monthly_limit=detail["quota"][
+                "monthly_limit"
+            ],
+
+        ),
+
     )
 
 
@@ -528,7 +549,165 @@ def update_role(
 
     )
 
+# ---------------------------
+# Administrator quota dashboard
+# ---------------------------
 
+@admin_bp.get("/quotas")
+@limiter.limit("30 per minute")
+@admin_required
+def quotas():
+
+    query = request.args.get(
+        "q",
+        "",
+    )[:120]
+
+    page = request.args.get(
+
+        "page",
+
+        1,
+
+        type=int,
+
+    )
+
+    result = AdminService.get_users(
+
+        query=query,
+
+        role="",
+
+        status="",
+
+        page=page,
+
+    )
+
+    return _render(
+
+        "admin/quotas.html",
+
+        active_menu="quotas",
+
+        result=result,
+
+        query=query,
+
+    )
+
+
+# ---------------------------
+# Update customer email quota
+# ---------------------------
+
+@admin_bp.post("/users/<uuid:user_id>/quota")
+@limiter.limit("10 per minute")
+@admin_required
+def update_quota(
+    user_id: uuid.UUID,
+):
+
+    if not g.admin_actor.is_super_admin:
+
+        abort(403)
+
+    form = AdminQuotaForm()
+
+    if not form.validate_on_submit():
+
+        _flash(
+            "invalid_quota"
+        )
+
+        return redirect(
+
+            url_for(
+
+                "admin.user_detail",
+
+                user_id=user_id,
+
+            ) + "#quota",
+
+            code=303,
+
+        )
+
+    # ---------------------------
+    # Validate quota values
+    # ---------------------------
+
+    daily_limit = form.daily_limit.data
+
+    monthly_limit = form.monthly_limit.data
+
+    if (
+        not isinstance(daily_limit, int)
+        or not isinstance(monthly_limit, int)
+    ):
+
+        _flash("invalid_quota")
+
+        return redirect(
+
+            url_for(
+                "admin.user_detail",
+                user_id=user_id,
+            ) + "#quota",
+
+            code=303,
+
+        )
+
+    # ---------------------------
+    # Update user quotas
+    # ---------------------------
+
+    try:
+
+        AdminService.set_quota(
+
+            actor=g.admin_actor,
+
+            user_id=user_id,
+
+            daily_limit=daily_limit,
+
+            monthly_limit=monthly_limit,
+
+        )
+
+    except AdminError as error:
+
+        _flash(
+            str(error)
+        )
+
+    else:
+
+        _flash(
+
+            "quota_updated",
+
+            "success",
+
+        )
+
+    return redirect(
+
+        url_for(
+
+            "admin.user_detail",
+
+            user_id=user_id,
+
+        ) + "#quota",
+
+        code=303,
+
+    )
 # ---------------------------
 # Change administrator language
 # ---------------------------

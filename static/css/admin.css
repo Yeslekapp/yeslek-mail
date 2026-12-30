@@ -903,3 +903,207 @@ select:focus-visible {
         animation: none !important;
     }
 }
+
+
+/* ---------------------------
+   Quota dashboard
+--------------------------- */
+
+.admin-quota-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.admin-quota-email {
+    display: block;
+    margin-top: 5px;
+    color: var(--admin-muted);
+    overflow-wrap: anywhere;
+}
+
+.admin-quota-table td {
+    min-width: 120px;
+}
+
+.admin-quota-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 145px;
+}
+
+.admin-quota-usage strong {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-quota-usage small {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+
+/* ---------------------------
+   Quota progress indicator
+--------------------------- */
+
+.admin-quota-usage progress,
+.admin-quota-card progress {
+    display: block;
+
+    width: 100%;
+    height: 7px;
+
+    appearance: none;
+
+    border: 0;
+    border-radius: 20px;
+
+    overflow: hidden;
+    background: #e9eef6;
+}
+
+.admin-quota-usage progress::-webkit-progress-bar,
+.admin-quota-card progress::-webkit-progress-bar {
+    background: #e9eef6;
+    border-radius: 20px;
+}
+
+.admin-quota-usage progress::-webkit-progress-value,
+.admin-quota-card progress::-webkit-progress-value {
+    background: var(--admin-primary);
+    border-radius: 20px;
+}
+
+.admin-quota-usage progress::-moz-progress-bar,
+.admin-quota-card progress::-moz-progress-bar {
+    background: var(--admin-primary);
+    border-radius: 20px;
+}
+
+
+/* ---------------------------
+   Individual quota cards
+--------------------------- */
+
+#quota {
+    scroll-margin-top: 86px;
+}
+
+.admin-quota-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 16px;
+}
+
+.admin-quota-card {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    min-width: 0;
+
+    padding: 18px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+
+    background: #f8fafc;
+}
+
+.admin-quota-card span,
+.admin-quota-card small {
+    color: var(--admin-muted);
+}
+
+.admin-quota-card strong {
+    color: var(--admin-primary);
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------------------------
+   Update quota form
+--------------------------- */
+
+.admin-quota-form {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 16px;
+
+    padding-top: 22px;
+    margin-top: 22px;
+
+    border-top: 1px solid var(--admin-border);
+}
+
+.admin-quota-form .admin-notice {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+}
+
+
+/* ---------------------------
+   Customer resources
+--------------------------- */
+
+.admin-resource-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-resource-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 14px 0;
+
+    border-bottom: 1px solid var(--admin-border);
+
+    overflow-wrap: anywhere;
+}
+
+.admin-resource-row:last-child {
+    border-bottom: 0;
+}
+
+
+/* ---------------------------
+   Quota mobile layout
+--------------------------- */
+
+@media (max-width: 600px) {
+
+    .admin-quota-grid,
+    .admin-quota-form,
+    .admin-quota-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-quota-card {
+        padding: 15px;
+    }
+
+    .admin-quota-form .admin-button,
+    .admin-quota-filters .admin-button {
+        width: 100%;
+    }
+
+    .admin-resource-row {
+        flex-wrap: wrap;
+    }
+
+}

@@ -15,6 +15,7 @@
             "users": "Utilisateurs",
             "audit": "Journal d’audit",
             "client_dashboard": "Espace client",
+            "quotas": "Quotas",
             "logout": "Déconnexion"
         },
 
@@ -117,7 +118,8 @@
             "user_activated": "Compte réactivé",
             "user_deactivated": "Compte suspendu",
             "role_changed": "Rôle modifié",
-            "admin_provisioned": "Administrateur configuré"
+            "admin_provisioned": "Administrateur configuré",
+            "quota_updated": "Modification des quotas"
         },
 
         "mfa": {
@@ -137,7 +139,35 @@
             "status_updated": "Le statut du compte a été enregistré.",
             "role_updated": "Le rôle du compte a été enregistré.",
             "invalid_role": "Ce rôle n’est pas autorisé.",
-            "account_not_ready": "Le compte doit être actif et son adresse e-mail vérifiée."
-        }
+            "account_not_ready": "Le compte doit être actif et son adresse e-mail vérifiée.",
+            "quota_updated": "Les quotas ont été mis à jour avec succès.",
+            "invalid_quota": "Les limites d’envoi sont invalides."
+      
+      
+       },
+"quotas": {
+    "title": "Quotas d’envoi",
+    "description": "Gérez les limites journalières et mensuelles d’envoi des utilisateurs.",
+    "daily": "Aujourd’hui",
+    "monthly": "Ce mois-ci",
+    "remaining": "Restant",
+    "period_notice": "Les compteurs sont renouvelés automatiquement selon les périodes UTC.",
+    "daily_limit": "Limite journalière",
+    "monthly_limit": "Limite mensuelle",
+    "confirm": "Confirmer la modification des quotas",
+    "limit_notice": "Une limite de zéro désactive les nouveaux envois.",
+    "save": "Enregistrer les quotas"
+},
+"resources": {
+    "domains_description": "Domaines enregistrés par cet utilisateur",
+    "dns_ready": "DNS vérifiés",
+    "dns_pending": "En attente de vérification",
+    "no_domains": "Aucun domaine enregistré",
+    "api_description": "Clés API enregistrées par cet utilisateur",
+    "no_api_keys": "Aucune clé API enregistrée",
+    "list_limit": "Affichage limité aux 50 premiers résultats."
+}
+
+
     }
 }

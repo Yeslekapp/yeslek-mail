@@ -58,7 +58,17 @@
             {{ admin_text.menu.users }}
 
         </a>
+        <a
+            href="{{ url_for('admin.quotas') }}"
+            class="admin-nav-link {{ 'is-active' if active_menu == 'quotas' }}"
+            {% if active_menu == "quotas" %}aria-current="page"{% endif %}
+        >
 
+            <span aria-hidden="true">◴</span>
+
+            {{ admin_text.menu.quotas }}
+
+        </a>
         <a
             href="{{ url_for('admin.index') }}#audit"
             class="admin-nav-link"
